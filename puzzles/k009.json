@@ -1,0 +1,14 @@
+{
+  "id": "k009",
+  "title": "Split-Level Landing",
+  "author_note": "The crates start shoulder to shoulder. Give one the upper passage and send its neighbor around the other side.",
+  "rows": [
+    "#######",
+    "#..   #",
+    "#  #@ #",
+    "#  $$ #",
+    "#  #  #",
+    "##   ##",
+    "#######"
+  ]
+}
