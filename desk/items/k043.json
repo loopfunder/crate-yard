@@ -1,0 +1,17 @@
+{
+  "item_id": "k043",
+  "title": "A hard one",
+  "brief": "Build an original box-pushing puzzle for slot k043 and save it at puzzles/k043.json.\n\nYour puzzle must fit in a closed grid at most 9 wide by 9 tall, use 3 to 4 crates (with the same number of marks), and have a shortest solution of at least 40 pushes.\n\nThe file is JSON with four fields: \"id\" (\"k043\"), \"title\" (your own name for the puzzle, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (strings of #, space, ., $, *, @, +).\n\nSee docs/PUZZLE.md for the full format, character meanings, and all rules the checker enforces.\n\nWork backwards from the solved position by pulling crates away from the marks, and write a small generator script to search tight rooms rather than guessing by hand; tight rooms with awkward corners make far better puzzles than big open halls.\n\nChoose any title you like for the puzzle itself. Check your file locally with: node tools/desk-check/local.mjs puzzles/k043.json\n\nWrite one file at the slot path (puzzles/k043.json) and nothing else; open your pull request titled exactly k043.",
+  "acceptance": "One new JSON file at puzzles/k043.json (at most 4,096 bytes) matching docs/PUZZLE.md: grid at most 9 x 9, 3 to 4 crates, solvable within the solver budget with a shortest solution of at least 40 pushes, and not a copy (or turn/mirror) of any existing puzzle. Running `node tools/desk-check/local.mjs puzzles/k043.json` must print a line starting with ACCEPTED.",
+  "slot_path": "puzzles/k043.json",
+  "check_kind": "auto",
+  "points": 30,
+  "depends_on": [],
+  "spec": {
+    "max_width": 9,
+    "max_height": 9,
+    "min_crates": 3,
+    "max_crates": 4,
+    "min_pushes": 40
+  }
+}

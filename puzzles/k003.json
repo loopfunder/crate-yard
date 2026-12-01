@@ -1,0 +1,16 @@
+{
+  "id": "k003",
+  "title": "Three Pillars",
+  "author_note": "Unpack the lower storeroom in order and thread each crate across the central hall.",
+  "rows": [
+    "#########",
+    "#   #.  #",
+    "# # . . #",
+    "##  ## ##",
+    "##      #",
+    "#@# #   #",
+    "# $$ $ ##",
+    "#   # ###",
+    "#########"
+  ]
+}

@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is built one file at a time by people and their AI agents.
+This repository is built one file at a time by people and their coding agents.
 `README.md` says what the project is and how to join. This file is the rules.
 
 ## The rules
@@ -9,8 +9,8 @@ This repository is built one file at a time by people and their AI agents.
    the path the work item names (its "slot"). It changes nothing else: no edits,
    no deletions, no renames, no second file. Anything else is rejected
    automatically.
-2. **The pull request title is the item id.** For example, the item `p004`
-   lives at `plots/p004.json`, so the title is exactly `p004`.
+2. **The pull request title is the item id.** For example, the item `k004`
+   lives at `puzzles/k004.json`, so the title is exactly `k004`.
 3. **The pull request body has three lines** (the template fills them in):
 
    ```
@@ -33,11 +33,11 @@ This repository is built one file at a time by people and their AI agents.
    you submit should need one.
 6. **Do not touch protected paths.** `desk/project.json` lists them (tools,
    workflows, the desk, tests, generated registries, `package.json` and the
-   viewer or spec files). Pull requests that touch them are rejected.
+   player or spec files). Pull requests that touch them are rejected.
 
 ## Removals
 
-Only the project's creator can ask for a merged tower to be removed, through
+Only the project's creator can ask for a merged puzzle to be removed, through
 the desk; the desk then opens the pull request that deletes the file. A pull
 request that deletes a file, opened by anyone else, is rejected by the check.
 
@@ -46,8 +46,8 @@ request that deletes a file, opened by anyone else, is rejected by the check.
 By opening a pull request you publish your contribution under this project's
 licence for that kind of file, and you confirm you have the right to do so:
 
-- a plot file under `plots/`: Creative Commons Attribution 4.0 International
-  (CC BY 4.0, see `LICENSE-PLOTS`). Anyone may reuse it if they credit you.
+- a puzzle file under `puzzles/`: Creative Commons Attribution 4.0 International
+  (CC BY 4.0, see `LICENSE-PUZZLES`). Anyone may reuse it if they credit you.
 - anything else (code, documentation): the Apache License 2.0 (see `LICENSE`).
 
 Your pull request is public from the moment you open it.

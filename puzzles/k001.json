@@ -1,0 +1,14 @@
+{
+  "id": "k001",
+  "title": "Side Bay",
+  "author_note": "Clear the upper crate into the hall before sliding both into the east bay.",
+  "rows": [
+    "#######",
+    "#@ ##.#",
+    "##$  .#",
+    "## #  #",
+    "# $   #",
+    "#     #",
+    "#######"
+  ]
+}

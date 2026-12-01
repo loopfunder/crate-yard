@@ -56,7 +56,7 @@ for (const f of files) {
   });
 }
 
-test('desk-check.yml: trigger, base checkout, gate, verdict', () => {
+test('desk-check.yml: trigger, base checkout, gate, puzzle check, verdict', () => {
   const text = read('desk-check.yml');
   assert.match(text, /^on:\n {2}pull_request:\n/m);
   assert.match(text, /cancel-in-progress: true/);
@@ -76,15 +76,19 @@ test('desk-check.yml: trigger, base checkout, gate, verdict', () => {
   assert.match(text, /PR_HEAD_REPO: \$\{\{ github\.event\.pull_request\.head\.repo\.full_name \}\}/);
   assert.match(text, /PR_BASE_REPO: \$\{\{ github\.repository \}\}/);
   assert.match(text, /PR_HEAD_REF: \$\{\{ github\.event\.pull_request\.head\.ref \}\}/);
-  // the plot step runs only after the gate passed, the verdict step always, and nothing skips the verdict
+  // the puzzle step runs only after the gate passed, the verdict step always, and nothing skips the verdict
   assert.ok(!/continue-on-error/.test(text), 'no step may continue on error');
   assert.match(text, /node base\/tools\/desk-check\/gate\.mjs/);
-  // copies are compared only with plots already merged: a fixed path inside the
-  // base checkout, written in the workflow, never a value from the pull request
-  assert.match(text, /^\s+node base\/tools\/desk-check\/plot\.mjs --gate "\$RUNNER_TEMP\/scratch\/gate\.json" --existing base\/plots --out "\$RUNNER_TEMP\/scratch"$/m);
+  // copies and specs come only from fixed paths inside the base checkout, never from the pull request
+  assert.match(
+    text,
+    /^\s+node base\/tools\/desk-check\/puzzle\.mjs --gate "\$RUNNER_TEMP\/scratch\/gate\.json" --existing base\/puzzles --specs base\/desk\/items --out "\$RUNNER_TEMP\/scratch"$/m,
+  );
   const existing = [...text.matchAll(/--existing(?:=|\s+)(\S+)/g)].map((m) => m[1]);
-  assert.deepEqual(existing, ['base/plots'], 'exactly one --existing, and it is the literal base/plots');
-  assert.match(text, /if: always\(\)\n\s+run: node base\/tools\/desk-check\/final\.mjs/);
+  assert.deepEqual(existing, ['base/puzzles'], 'exactly one --existing, and it is the literal base/puzzles');
+  const specs = [...text.matchAll(/--specs(?:=|\s+)(\S+)/g)].map((m) => m[1]);
+  assert.deepEqual(specs, ['base/desk/items'], 'exactly one --specs, and it is the literal base/desk/items');
+  assert.match(text, /if: always\(\)\n\s+run: node base\/tools\/desk-check\/final\.mjs --out "\$RUNNER_TEMP\/scratch" --stage puzzle/);
   assert.ok(!/actions\/checkout@v\d+\n(?:(?!- ).*\n)*?\s+ref: \$\{\{ github\.event\.pull_request\.head/.test(text), 'never check out the head');
   // nothing runs from the pull request: every node invocation is under base/
   for (const line of runLines(text)) {
@@ -92,11 +96,13 @@ test('desk-check.yml: trigger, base checkout, gate, verdict', () => {
   }
 });
 
-test('main.yml: push to main only; no job can write to the repository', () => {
+test('main.yml: push to main only; builds puzzles index; no job can write to the repository', () => {
   const text = read('main.yml');
   assert.match(text, /^on:\n {2}push:\n {4}branches: \[main\]/m);
   assert.ok(!/pull_request/.test(text));
   assert.ok(!/contents: write/.test(text), 'nothing is committed back');
   assert.ok(!/git (?:push|commit)/.test(text), 'nothing is committed back');
   assert.match(text, /persist-credentials: false/);
+  assert.match(text, /node tools\/registry\/build-puzzles-index\.mjs/);
+  assert.match(text, /LICENSE-PUZZLES/);
 });

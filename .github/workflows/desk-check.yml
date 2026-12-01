@@ -8,11 +8,12 @@
 #     read with git plumbing as data; it is never checked out or executed;
 #   - attacker-controlled values reach scripts only through env:, never ${{ }}
 #     inside run:;
-#   - the last step fails unless the plot check wrote an accepted verdict, so
+#   - the last step fails unless the puzzle check wrote an accepted verdict, so
 #     a green desk-check means accepted;
-#   - an added plot is compared for copied shapes only with plots already
-#     merged: --existing is the fixed path base/plots (the BASE checkout),
-#     never a value from the pull request.
+#   - an added puzzle is compared for copied grids only with puzzles already
+#     merged (--existing base/puzzles) and checked against item limits read only
+#     from the BASE checkout (--specs base/desk/items), never from the pull
+#     request.
 #
 # Removals: the one other change accepted is the desk deleting exactly one
 # slot file. The gate accepts it only when the pull request author's user id
@@ -20,8 +21,9 @@
 # App), the head repository is this repository, and the head branch is named
 # desk/remove-<item>. Those four facts come from the event payload through
 # env: only; the gate checks the shape of each before comparing and treats
-# all of them as untrusted. A removal reads no file content; the plot step
-# then writes the accepted verdict for it, and the last step is unchanged.
+# all of them as untrusted. A removal reads no file content and runs no solver;
+# the puzzle step then writes the accepted verdict for it, and the last step is
+# unchanged.
 name: desk-check
 
 on:
@@ -100,11 +102,11 @@ jobs:
             --project base/desk/project.json \
             --out "$RUNNER_TEMP/scratch"
 
-      - name: Check the plot (parse, schema, bounds, budget, not a copy of a merged plot; no rendering; a removal has none)
+      - name: Check the puzzle (parse, rules, solve, replay, item spec, not a copy of a merged puzzle; a removal has none)
         run: |
           echo "::stop-commands::$(openssl rand -hex 16)"
-          node base/tools/desk-check/plot.mjs --gate "$RUNNER_TEMP/scratch/gate.json" --existing base/plots --out "$RUNNER_TEMP/scratch"
+          node base/tools/desk-check/puzzle.mjs --gate "$RUNNER_TEMP/scratch/gate.json" --existing base/puzzles --specs base/desk/items --out "$RUNNER_TEMP/scratch"
 
       - name: Verdict
         if: always()
-        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage plot
+        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage puzzle

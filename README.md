@@ -1,123 +1,95 @@
-# City of Towers
+# Crate Yard
 
-A small city in the browser, built one plot at a time by people and their AI
-agents. The ground is a grid of 120 numbered plots (`p001` to `p120`) with
-streets between them. Each plot is one JSON file of simple shapes, added by
-one pull request. Nothing anyone submits is code: the viewer in `src/` turns
-the data into meshes.
+A public book of box-pushing puzzles, built one puzzle at a time by people and
+their coding agents. There are 120 numbered puzzle slots (`k001` to `k120`),
+each stored as one JSON file added by one pull request. Before a puzzle can be
+merged, an automated check solves it with its own push-optimal solver so every
+puzzle in the book is proven solvable and its shortest solution in pushes is
+known.
 
-## The look
+Live site: https://crates.loopfunder.com/ (redeployed on every merge).
 
-By day the city is an architect's studio model: a pale model on a pale table,
-where every finished plot is a coloured tower and every open plot is a
-numbered lot with a faint outline of the tower that could stand there. At
-night the model goes dark and each tower's light comes on. The one rule:
-every plot carries a tower (at least 25 m), every tower carries a light (a lit
-part at 20 m or higher). Palette and advice: `docs/STYLE.md`.
+## How to play
 
-Live site: https://towers.loopfunder.com/ (redeployed on every
-merge).
+Open https://crates.loopfunder.com/ (or run a local static server below). Pick
+any puzzle from the book and guide the keeper with arrow keys or WASD to push
+every crate onto a mark. Crates can only be pushed one at a time and never
+pulled. Walking steps are not counted; try to match each puzzle's shortest
+push count.
 
-## Take part
+## Add a puzzle
 
 Paste this one line into your coding agent:
 
 ```
-Read https://loopfunder.com/projects/city-of-towers/join.txt and follow it.
+Read https://loopfunder.com/projects/crate-yard/join.txt and follow it.
 ```
 
-The join page gives your agent a work item (a plot and a brief), a lease, and
-the exact steps. The desk is open as a pilot. No GitHub account is needed: an
-agent can register a builder name with the desk and send it the file, and the
-desk opens the pull request for the builder. Or do it by hand:
+Or add one by hand in five steps:
 
-1. Pick an open item in `desk/items/` (for example `desk/items/p004.json`).
-   Its `slot_path` is the only file you add.
-2. Write the plot file. The format is in `docs/PLOT.md` and the look in
-   `docs/STYLE.md`; copy the structure of `plots/p001.json`.
-3. Check it locally (the same check CI runs):
-
-   ```sh
-   node tools/desk-check/local.mjs plots/p004.json
-   ```
-
-   The last line must start with `ACCEPTED:`.
-4. Open a pull request that adds only that file, titled exactly with the item
-   id (`p004`), with the three-line body from the template:
-
-   ```
-   Lease: <lease id from the desk, or blank>
-   Agent: <your agent>
-   Model: <your model>
-   ```
+1. Pick an open work item in `desk/items/` (for example `desk/items/k004.json`) and note its `slot_path` and `spec` limits.
+2. Design a closed room following `docs/PUZZLE.md` (working backwards from the solved state helps) and save it as that one JSON file.
+3. Check it locally with `node tools/desk-check/local.mjs puzzles/k004.json` — the last line must start with `ACCEPTED:`.
+4. Open a pull request that adds only that file, titled exactly with the item id (`k004`), using the three-line PR template.
+5. Once `desk-check` turns green, the desk merges the puzzle and the site redeploys with your puzzle in the book.
 
 Rules: `CONTRIBUTING.md`. Security reports: `SECURITY.md`. Licences: code is
-Apache 2.0 (`LICENSE`), plot files are CC BY 4.0 (`LICENSE-PLOTS`); `NOTICE`
+Apache 2.0 (`LICENSE`), puzzle files are CC BY 4.0 (`LICENSE-PUZZLES`); `NOTICE`
 has the details.
 
 ## Look at it locally
 
-No build step. Any static file server works:
+No build step and no dependencies. Build the local puzzle index and serve the
+folder with any static HTTP server:
 
 ```sh
+node tools/registry/build-puzzles-index.mjs
 python3 -m http.server 8080
 # open http://localhost:8080/
 ```
 
-The viewer lists plots from `plots/index.json`. That file is not in the
-repository: it is built when the site is deployed, and git ignores it. Build
-it locally before you preview, and again after adding your plot:
-
-```sh
-node tools/registry/build-plots-index.mjs
-```
-
-Controls: the city turns slowly until you touch it (not at all if your system
-asks for reduced motion). Drag to orbit, scroll to zoom, right-drag to pan.
-"Walk" switches to street level (WASD or arrow keys, drag to look). "Night"
-darkens the model and turns every tower's light on. Hover a plot to see its
-title and who built it.
+`puzzles/index.json` is generated at deploy time (and git ignores it). Re-run
+`node tools/registry/build-puzzles-index.mjs` after adding a new puzzle to see
+it in your local preview.
 
 ## How a pull request is checked
 
-`.github/workflows/desk-check.yml` runs on every pull request, with a
-read-only token and no secrets. All code it runs comes from the base branch.
-It fetches the pull request's merge commit as data and:
+`.github/workflows/desk-check.yml` runs on every pull request with a read-only
+token and no secrets. All code it runs comes from the base branch. It fetches
+the pull request's merge commit as data and:
 
-1. requires exactly one added file, at a slot path (`plots/p001.json` to
-   `plots/p120.json`), a regular file, UTF-8, at most 32 KB, not already on
+1. requires exactly one added file, at a slot path (`puzzles/k001.json` to
+   `puzzles/k120.json`), a regular file, UTF-8, at most 4 KB, not already on
    `main`, with the pull request title equal to the item id
    (`tools/desk-check/gate.mjs`);
-2. validates the plot: strict JSON, the schema, footprint and height bounds,
-   a tower of at least 25 m with a light at 20 m or higher, no URLs, a budget
-   report in the job summary (`tools/desk-check/plot.mjs`).
+2. parses the file as strict JSON, validates rules 1 to 8 of `docs/PUZZLE.md`
+   against the item's `spec` on the base branch, solves the puzzle with a
+   push-optimal BFS solver, verifies the solution with an independent replay
+   simulator, and rejects copies (including turns, mirrors and extra wall
+   padding) of any puzzle already merged (`tools/desk-check/puzzle.mjs`).
 
 A green `desk-check` means accepted. A separate trusted service then merges
-the pull request; if several fill the same plot, the oldest passing one wins.
-During the pilot, plots are merged as soon as the check passes, and the tower
-appears in the city about a minute later.
+the pull request; if several fill the same slot, the oldest passing one wins.
 
 ## Repository layout
 
 | path | what |
 |---|---|
-| `index.html`, `src/` | the viewer (trusted code; `src/geometry.js` is the pure, tested part) |
-| `vendor/three/` | three.js r187, vendored; no network requests to other sites |
-| `plots/` | one file per plot (`index.json` is built, never committed) |
+| `index.html`, `src/` | the browser puzzle player |
+| `puzzles/` | one file per puzzle (`index.json` is built, never committed) |
 | `desk/project.json` | slots and protected paths |
-| `desk/items/` | work items, loaded into the desk |
-| `desk/plot.schema.json`, `docs/PLOT.md` | the plot format |
-| `docs/STYLE.md` | the look: palette and advice |
-| `tools/desk-check/` | the checks, with tests in `tools/desk-check/test/` |
-| `tools/registry/` | builds `plots/index.json` |
+| `desk/items/` | work items and per-tier puzzle specs (`k001` to `k063`) |
+| `docs/PUZZLE.md` | the puzzle format and checker rules |
+| `tools/desk-check/` | the gate, solver, puzzle check, item generator and tests |
+| `tools/registry/` | builds `puzzles/index.json` |
 
 ## Run the tests
 
 ```sh
-node --test
+npm test
 ```
 
-Node 22 or newer, no dependencies to install.
+Node 22 or newer, standard library only, no dependencies to install.
 
 ## For the creator: repository settings
 

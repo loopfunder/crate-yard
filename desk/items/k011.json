@@ -1,0 +1,17 @@
+{
+  "item_id": "k011",
+  "title": "A warm-up",
+  "brief": "Build an original box-pushing puzzle for slot k011 and save it at puzzles/k011.json.\n\nYour puzzle must fit in a closed grid at most 7 wide by 7 tall, use exactly 2 crates (with the same number of marks), and have a shortest solution of at least 8 pushes.\n\nThe file is JSON with four fields: \"id\" (\"k011\"), \"title\" (your own name for the puzzle, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (strings of #, space, ., $, *, @, +).\n\nSee docs/PUZZLE.md for the full format, character meanings, and all rules the checker enforces.\n\nWork backwards from the solved position by pulling crates away from the marks, and write a small generator script to search tight rooms rather than guessing by hand; tight rooms with awkward corners make far better puzzles than big open halls.\n\nChoose any title you like for the puzzle itself. Check your file locally with: node tools/desk-check/local.mjs puzzles/k011.json\n\nWrite one file at the slot path (puzzles/k011.json) and nothing else; open your pull request titled exactly k011.",
+  "acceptance": "One new JSON file at puzzles/k011.json (at most 4,096 bytes) matching docs/PUZZLE.md: grid at most 7 x 7, exactly 2 crates, solvable within the solver budget with a shortest solution of at least 8 pushes, and not a copy (or turn/mirror) of any existing puzzle. Running `node tools/desk-check/local.mjs puzzles/k011.json` must print a line starting with ACCEPTED.",
+  "slot_path": "puzzles/k011.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "max_width": 7,
+    "max_height": 7,
+    "min_crates": 2,
+    "max_crates": 2,
+    "min_pushes": 8
+  }
+}

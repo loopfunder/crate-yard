@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Last step of desk-check. Exits 0 only when the template's own check wrote
 // an accepted verdict, so a green check run always means "accepted".
-//   node base/tools/desk-check/final.mjs --out scratch --stage plot
+//   node base/tools/desk-check/final.mjs --out scratch --stage puzzle
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';

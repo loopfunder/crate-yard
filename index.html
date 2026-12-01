@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crate Yard</title>
+  <meta name="description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <link rel="canonical" href="https://crates.loopfunder.com/">
+  <meta property="og:title" content="Crate Yard">
+  <meta property="og:description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <meta property="og:url" content="https://crates.loopfunder.com/">
+  <meta name="twitter:title" content="Crate Yard">
+  <meta name="twitter:description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <meta name="twitter:url" content="https://crates.loopfunder.com/">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 id="book-title" tabindex="-1">Crate Yard</h1>
+  </header>
+  <main>
+    <section id="book" aria-labelledby="book-title">
+      <p class="intro">A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.</p>
+      <p class="book-count" id="book-count">Loading puzzles…</p>
+      <p id="book-message" hidden>The book could not be loaded. Here are three sample puzzles.</p>
+      <ul class="puzzle-list" id="puzzle-list"></ul>
+      <footer class="book-footer">
+        <a href="https://loopfunder.com/help-build/crate-yard">Add a puzzle with your own agent</a>
+        <a href="https://github.com/loopfunder/crate-yard">The code</a>
+      </footer>
+    </section>
+
+    <section class="play" id="play" aria-labelledby="puzzle-title" hidden>
+      <header class="play-header">
+        <h2 id="puzzle-title" tabindex="-1"></h2>
+        <p class="byline" id="puzzle-author" hidden></p>
+        <p class="puzzle-note" id="puzzle-note" hidden></p>
+        <p class="counters" id="counters"></p>
+      </header>
+
+      <div class="board board--play" id="board" role="img" tabindex="0"
+           aria-label="Puzzle board" aria-describedby="board-position"></div>
+      <p class="sr-only" id="board-position"></p>
+      <p class="sr-only" id="move-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="direction-pad" role="group" aria-label="Move keeper">
+        <button type="button" data-direction="u" aria-label="Move up">↑</button>
+        <button type="button" data-direction="l" aria-label="Move left">←</button>
+        <button type="button" data-direction="d" aria-label="Move down">↓</button>
+        <button type="button" data-direction="r" aria-label="Move right">→</button>
+      </div>
+      <div class="result" id="result" hidden>
+        <p id="solved"></p>
+        <p id="matched" hidden>That matches the best known solution</p>
+      </div>
+
+      <div class="play-actions">
+        <button type="button" id="undo" aria-disabled="true">Undo</button>
+        <button type="button" id="restart">Restart</button>
+        <button type="button" id="back">Back to the book</button>
+        <button type="button" class="next-button" id="next">Next puzzle</button>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to load the book and play.</p></noscript>
+  </main>
+</body>
+</html>

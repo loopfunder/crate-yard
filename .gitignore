@@ -6,8 +6,8 @@ scratch/
 base/
 pr.git/
 _site/
-# the plot list is built when the site is deployed (or locally: npm run registry)
-plots/index.json
+# the puzzle list is built when the site is deployed (or locally: npm run registry)
+puzzles/index.json
 .env
 .env.*
 # local agent tooling

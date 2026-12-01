@@ -4,15 +4,16 @@ Every pull request to this repository is treated as hostile. The checks are
 designed so that a pull request cannot:
 
 - make `desk-check` pass for a file that breaks the rules (forge a pass);
-- run its own code on the GitHub Actions runner outside the sandbox;
+- run its own code on the GitHub Actions runner;
 - read any secret (the check has none) or write to the repository;
-- change the checker, the workflows, the desk files or the tests.
+- change the checker, the workflows, the desk files, the item specs or the tests;
+- exhaust runner memory or time with a malicious puzzle or malformed JSON.
 
 ## Removals
 
-A tower that was already merged can be removed only by the project's creator,
+A puzzle that was already merged can be removed only by the project's creator,
 through the desk. The desk's GitHub App then opens a pull request from a
-`desk/remove-<item>` branch of this repository that deletes exactly one plot
+`desk/remove-<item>` branch of this repository that deletes exactly one puzzle
 file. `desk-check` accepts a deletion only when the pull request's author is
 that App (its user id is `desk_bot_id` in `desk/project.json` on the base
 branch), the branch is in this repository and has that name, and nothing else
@@ -34,6 +35,6 @@ ideal; please keep the fork private or delete it after reporting.
 
 ## Scope
 
-In scope: `.github/workflows/`, `tools/`, `desk/project.json`, and anything
-those run. Out of scope: the content of merged files (report those as a normal
-issue), and GitHub itself.
+In scope: `.github/workflows/`, `tools/`, `desk/project.json`, `desk/items/`,
+and anything those run. Out of scope: the content of merged files (report those
+as a normal issue), and GitHub itself.
