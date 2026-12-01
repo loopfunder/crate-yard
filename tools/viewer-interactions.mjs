@@ -15,16 +15,19 @@ const presenceModule = `
   export function join(project,{onChange}) {
     window.testVisits = {project,moves:[],left:0};
     onChange({enabled:true,count:3,selfKey:'self',visitors:[
-      {key:'self',x:0,y:0,slot:'k001'}, {key:'peer',x:0,y:1,slot:'${slot.id}',handle:'ada'}]});
+      {key:'self',x:0,y:0,slot:'k001'}, {key:'peer',x:0,y:1,slot:'${slot.id}',handle:'ada'},
+      {key:'room-peer',x:0,y:1,slot:'k003',handle:'lee'}]});
     return {active:true,move:p=>window.testVisits.moves.push(p),leave:()=>window.testVisits.left++};
   }`;
+const focusFailures = [];
 for (const width of [375,1440]) {
   const browser = await launchViewer(process.argv.slice(2));
+  let page;
   try {
-    const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-    page.setDefaultTimeout(6000);
+    page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(30000);
     const errors=[], requests=[], external=[];
-    page.on('pageerror',e=>errors.push(e.message));
+    page.on('pageerror',e=>{ errors.push(e.message); console.error(e.message); });
     await page.clock.install();
     // Advance only after the previous asynchronous poll has armed its next timer.
     await page.addInitScript(() => {
@@ -68,6 +71,48 @@ for (const width of [375,1440]) {
     await page.goto(origin);
     await page.locator('#slot-list li').first().waitFor();
     assert.equal(await page.locator('#slot-list > li').count(),source.open.length);
+    const panel = page.locator('#scoreboard');
+    const ranked = panel.locator('tbody tr');
+    await panel.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await ranked.count(),published.puzzles.length);
+    assert.ok(await panel.evaluate(e=>e.open && e.getBoundingClientRect().right<=innerWidth));
+    assert.ok(await panel.locator('table').evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
+    const focused = ranked.first().locator('a').first();
+    await focused.focus();
+    await advancePoll();
+    assert.ok(await focused.evaluate(e=>e===document.activeElement),'Unchanged poll preserves ranked link focus');
+    async function expectFocus(target, reason) {
+      if (!await target.evaluate(el=>el===document.activeElement)) focusFailures.push(width+' px: '+reason);
+    }
+    async function enterRoom(link) {
+      await link.focus();
+      await page.keyboard.press('Enter');
+      await page.locator('#play').waitFor();
+      assert.ok(await page.locator('#puzzle-title').evaluate(el=>el===document.activeElement));
+    }
+    async function returnToBook(link, leave, message) {
+      await enterRoom(link);
+      await leave();
+      await page.locator('#book').waitFor();
+      await expectFocus(link,message);
+    }
+    const escape = () => page.keyboard.press('Escape');
+    const firstCard = page.locator('#puzzle-list a[href="'+await focused.getAttribute('href')+'"]');
+    await returnToBook(focused,escape,'Escape returns to the ranked link');
+    async function traverseAgain(link, reason) {
+      await page.goForward();
+      await page.locator('#play').waitFor();
+      await expectFocus(page.locator('#puzzle-title'),'Forward focuses the room heading');
+      await page.goBack();
+      await page.locator('#book').waitFor();
+      await expectFocus(link,reason);
+    }
+    await returnToBook(focused,()=>page.goBack(),'Browser Back returns to the ranked link');
+    await traverseAgain(focused,'Forward then Back restores the original ranked link');
+    await returnToBook(firstCard,escape,'Escape returns to the original collection card');
+    await returnToBook(firstCard,()=>page.goBack(),'Browser Back returns to the ordinary card');
+    await traverseAgain(firstCard,'Forward then Back restores the ordinary card for the same room');
     const card = page.locator('#slot-list > li').filter({hasText:slot.title}).first();
     const trigger = card.getByRole('button',{name:slot.title,exact:true});
     assert.equal(await trigger.count(),1,'An open room must have a keyboard-operable card that opens its slot details');
@@ -99,6 +144,7 @@ for (const width of [375,1440]) {
     await page.getByRole('button',{name:'Show visitors'}).click();
     await page.locator('#people-count').filter({hasText:'3 people here'}).waitFor();
     assert.equal(await card.locator('.visitors').getAttribute('title'),'ada');
+    assert.equal(await page.locator('#puzzle-list [data-room="k003"] .visitors').count(),1,'Room presence stays on the collection card');
     await trigger.focus(); await page.clock.runFor(250);
     assert.equal(await page.evaluate(()=>window.testVisits.moves.at(-1)?.slot),slot.id);
     await page.getByRole('button',{name:'Hide visitors'}).click();
@@ -142,18 +188,31 @@ for (const width of [375,1440]) {
     await page.locator('#activity-list').getByText(/awaiting publication/).waitFor();
     const accepted = page.locator('#puzzle-list [data-room="'+arriving.id+'"]');
     assert.equal(await accepted.count(),0);
+    const arrivalLink = panel.locator('a[href="#'+arriving.id+'"]');
+    assert.equal(await arrivalLink.count(),0);
+    await focused.focus();
     published=source;
     await advancePoll();
+    await expectFocus(focused,'Publishing an unrelated room preserves ranked link focus');
     await accepted.getByText('Placed by ~yard-hand').waitFor();
     assert.ok(await accepted.evaluate(e=>e.classList.contains('arriving')));
     // An in-progress game must survive a publication heartbeat.
-    await accepted.locator('.puzzle-link').click();
+    assert.equal(await ranked.count(),source.puzzles.length);
+    assert.equal(await arrivalLink.locator('xpath=..').getByText('~yard-hand').getAttribute('href'),
+      'https://loopfunder.com/help-build/crate-yard/by/~yard-hand');
+    await arrivalLink.click();
     await page.locator('#puzzle-title').getByText(arriving.title).waitFor();
     await page.getByRole('button',{name:'Restart'}).click();
     await advancePoll();
     assert.match(await page.locator('#move-status').innerText(),/^Puzzle restarted/);
     await page.locator('#back').click();
+    await page.locator('#book').waitFor();
+    await expectFocus(arrivalLink,'Player Collection link restores the ranking origin');
+    const survivorCredit = focused.locator('xpath=..').locator('.byline a');
+    await survivorCredit.focus();
     await transition(null,'removed',arriving.id);
+    await expectFocus(survivorCredit,'Withdrawing an unrelated room preserves ranked credit focus');
+    assert.equal(await arrivalLink.count(),0);
     assert.equal(await accepted.count(),0);
     // An offline desk still lets the local index introduce a room.
     activity=null;
@@ -162,6 +221,32 @@ for (const width of [375,1440]) {
     published=source;
     await advancePoll();
     await accepted.waitFor();
+    const lowerLink = ranked.last().locator('a').first();
+    const lowerId = (await lowerLink.getAttribute('href')).slice(1);
+    await lowerLink.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await lowerLink.focus();
+    const summary = panel.locator('summary');
+    assert.ok(await summary.evaluate(el=>el.getBoundingClientRect().bottom<0),'Lower row starts below the disclosure');
+    published={...source,puzzles:source.puzzles.filter(p=>p.id!==lowerId)};
+    await advancePoll();
+    await expectFocus(summary,'Removing the focused ranked row focuses the disclosure');
+    const visible = await summary.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return box.top>=0 && box.bottom<=innerHeight;
+    });
+    if (!visible) focusFailures.push(width+' px: Removing a lower ranked row brings the focused disclosure into view');
+    const withoutArrival = {...source,puzzles:source.puzzles.filter(p=>p.id!==arriving.id)};
+    published=source;
+    await advancePoll();
+    await enterRoom(arrivalLink);
+    published=withoutArrival;
+    await advancePoll();
+    await page.locator('#book').waitFor();
+    await expectFocus(page.locator('#book-title'),'Withdrawing the open room focuses the collection heading');
+    await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Collection'}).click();
+    await page.waitForURL('**/#collection');
+    published=source;
+    await advancePoll();
     assert.ok(requests.includes('initial'));
     const roomIds=() => page.locator('#puzzle-list > li').evaluateAll(els=>els.map(e=>e.dataset.room));
     const liveIds=await roomIds();
@@ -170,19 +255,27 @@ for (const width of [375,1440]) {
     await page.locator('#replay-panel[data-ready=true]').waitFor();
     assert.equal(await page.locator('#puzzle-list li').count(),0);
     const scrub=page.locator('#scrub');
+    assert.ok(await panel.isHidden());
     await scrub.focus(); await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#puzzle-list li').count(),1);
     await page.locator('#speed').selectOption('4');
-    await page.locator('#replay-play').click();
-    await page.clock.runFor(80);
-    await page.locator('#replay-play').click();
+    // Toggle within one browser task so a busy host cannot finish replay between clicks.
+    const started = await page.locator('#replay-play').evaluate(button => {
+      button.click();
+      const label = button.textContent;
+      button.click();
+      return label;
+    });
+    assert.equal(started,'Pause');
     assert.equal(await page.locator('#replay-play').innerText(),'Play');
     await page.locator('#speed').selectOption('16');
     await scrub.focus(); await page.keyboard.press('End');
+    assert.ok(await panel.isHidden());
     assert.deepEqual(await roomIds(),liveIds);
     assert.equal(await page.locator('#slot-list > li').count(),source.open.length);
     await page.locator('#back-live').click();
     assert.ok(!new URL(page.url()).searchParams.has('replay'));
+    assert.ok(await panel.isVisible());
     assert.deepEqual(await roomIds(),liveIds);
     await page.locator('#replay-link').click(); await page.locator('#replay-panel[data-ready=true]').waitFor();
     assert.equal(timelineReads,1);
@@ -206,6 +299,16 @@ for (const width of [375,1440]) {
     assert.equal(await page.locator('#replay-play').innerText(),'Play again');
     await page.locator('#back-live').click();
     assert.deepEqual(errors,[]); assert.deepEqual(external,[]);
+    await page.route('**/puzzles/index.json',route=>route.abort());
+    await page.goto(origin);
+    await page.locator('#book-message').waitFor();
+    assert.ok(await panel.isHidden());
+    assert.equal(await page.locator('#puzzle-list li').count(),3);
     console.log(width+' px passed · '+liveIds.length+' published rooms · '+source.open.length+' slots · '+indexReads+' local reads');
-  } finally { await browser.close(); }
+  } finally {
+    await browser.close();
+    if (page) assert.ok(page.isClosed());
+  }
 }
+
+assert.deepEqual(focusFailures,[],'Keyboard focus regressions');

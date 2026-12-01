@@ -269,6 +269,13 @@ async function mount() {
   const book = get("book");
   const play = get("play");
   const list = get("puzzle-list");
+  const scoreboard = get("scoreboard");
+  let pendingRankedEntry;
+  let rankedEntry;
+  scoreboard.addEventListener("click", event => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    pendingRankedEntry = event.target.closest('a[href^="#"]')?.hash;
+  });
   const title = get("puzzle-title");
   const author = get("puzzle-author");
   const note = get("puzzle-note");
@@ -382,12 +389,22 @@ async function mount() {
       collection.draw();
       document.title = "Crate Yard";
       if (previousPuzzle) {
-        const previousLink = list.querySelector('[href="#' + previousPuzzle.id + '"]');
-        (previousLink ?? get("book-title")).focus();
+        const hash = "#" + previousPuzzle.id;
+        const selector = 'a[href="' + hash + '"]';
+        const rankedLink = rankedEntry === hash && scoreboard.open && !scoreboard.hidden
+          ? scoreboard.querySelector(selector) : null;
+        (rankedLink ?? list.querySelector(selector) ?? get("book-title")).focus();
       }
+      rankedEntry = null;
+      pendingRankedEntry = null;
       return;
     }
 
+    if (pendingRankedEntry === location.hash) {
+      history.replaceState({ ...history.state, crateYardRankedEntry: location.hash }, "");
+    }
+    pendingRankedEntry = null;
+    rankedEntry = history.state?.crateYardRankedEntry;
     turn = startGame(puzzle.position);
     title.textContent = puzzle.title;
     renderAuthor(author, puzzle.author);

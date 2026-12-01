@@ -45,3 +45,9 @@ A file has at most 4,096 bytes and a 12 × 12 grid has at most 100 internal floo
 CI reads slot limits and comparison rooms from the trusted base checkout. The catalogue build reads [the historical records](../desk/legacy.json) there. Only an archived file whose ID and SHA-256 still match receives its original limits during publication. A new submission to any reopened room always faces the current floor. Archived rooms remain playable.
 
 **Your name beside a playable Crate Yard room**. The published book credits the contributor beside the playable plan and its minimum push count.
+
+## Hardest rooms
+
+Open **Hardest rooms** above the collection to compare playable rooms. The scoreboard uses the catalogue’s `min_pushes`. The solver searches in order of push count and the registry replays the solution before publishing the room. Walking costs zero pushes. This measures the length of an optimal pushing route. A short room can still be hard for a person to figure out.
+
+Rooms appear in descending order of minimum pushes. Equal counts share a place, with room number deciding their display order. For example, two rooms tied for second are followed by fourth place. The room title opens the puzzle, and a recorded contributor handle links to their Crate Yard credit page. Current accepted placement credit takes precedence over the catalogue author. Withdrawn rooms, practice rooms and open commissions are excluded. Standings are hidden throughout replay.

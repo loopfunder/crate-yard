@@ -236,3 +236,15 @@ footer a { text-decoration: none; }
 @media (max-width: 31rem) { #slot-list { grid-template-columns: 1fr; } .slot-button { display: grid; align-items: center; grid-template-columns: 31% 1fr; } .slot-button img { height: 100%; border: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .arena { position: relative; }
+
+#scoreboard { margin: 0 0 1.35rem; border-block: 1px solid var(--line); }
+#scoreboard summary { padding: .8rem 0; color: var(--green); font-weight: 650; cursor: pointer; }
+#ranking-method { max-width: 65ch; color: var(--sub); margin-bottom: 1rem; }
+#scoreboard table { width: 100%; border-collapse: collapse; margin-bottom: .75rem; }
+#scoreboard th, #scoreboard td { text-align: start; padding: .55rem .4rem; border-bottom: 1px solid var(--line); }
+#scoreboard th { color: var(--sub); font-size: .8rem; }
+#scoreboard td { font-variant-numeric: tabular-nums; }
+#scoreboard td:nth-child(2) { overflow-wrap: anywhere; }
+#scoreboard td:first-child, #scoreboard th:first-child { width: 4rem; }
+#scoreboard td:last-child, #scoreboard th:last-child { text-align: end; width: 6rem; }
+#scoreboard .byline { margin-top: .15rem; font-size: .85rem; }

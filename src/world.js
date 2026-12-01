@@ -69,6 +69,10 @@ export class Yard {
   }
 
   get puzzles() { return this.book.puzzles.filter(p => !this.withdrawn.has(p.id)); }
+  credit(room) {
+    const event = this.latest.get(room.id);
+    return (event?.kind === 'accepted' && handle(event.handle)) || room.author;
+  }
   marker(id) {
     const current = this.live.get(id);
     if (current) return current;

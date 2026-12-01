@@ -1,4 +1,5 @@
 import { Yard, watchYard, markerLabel, placed, handle, validId } from './world.js';
+import { mountScoreboard } from './scoreboard.js';
 import { connectPresence } from './presence.js';
 import { replayControls } from './replay.js';
 
@@ -91,6 +92,7 @@ function happenings(yard) {
 
 export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,onWorldChange}) {
   const yard = new Yard(book);
+  const drawScoreboard = mountScoreboard(get('scoreboard'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dialog = get('slot-dialog'), filter = get('tier-filter');
   let selected, frame = null, atEnd = false, stepEvent, replaying = false, pageActive = true;
@@ -183,6 +185,7 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
 
   function draw() {
     const puzzles = yard.puzzles;
+    drawScoreboard(yard, replaying);
     const shown = frame ?? puzzles;
     const open = yard.book.open ?? [];
     const showSlots = !replaying || atEnd;
@@ -214,8 +217,7 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
       el.append(node('span','Historical room · '+p.id,'mono'),node('h3',p.title,'card-title'));
       return el;
     },(el,p) => {
-      const by = (!replaying || atEnd) && yard.latest.get(p.id)?.kind === 'accepted' ? handle(yard.latest.get(p.id).handle) : null;
-      const credit = by || p.author;
+      const credit = !replaying || atEnd ? yard.credit(p) : p.author;
       const author = el.querySelector('.card-author');
       if (author && author.dataset.credit !== (credit || '')) {
         renderAuthor(author,credit,validId(p.id) ? 'Placed by ' : 'By ');

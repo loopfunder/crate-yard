@@ -59,6 +59,14 @@
             <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
             <button id="back-live" type="button">Return to live</button></div>
         </section>
+        <details id="scoreboard" hidden>
+          <summary>Hardest rooms</summary>
+          <p id="ranking-method">Rooms with the highest minimum push count come first. The solver counts each crate push and skips the keeper’s footsteps. Tied rooms share a place and appear in room number order.</p>
+          <table aria-label="Hardest rooms" aria-describedby="ranking-method">
+            <thead><tr><th scope="col">Place</th><th scope="col">Room and builder</th><th scope="col">Minimum pushes</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
         <p id="missing" hidden>This room is unavailable. Choose a puzzle from the collection.</p>
         <p id="book-message" role="status" hidden>The collection could not be loaded. These three practice rooms are available to play.</p>
         <div id="loading" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
