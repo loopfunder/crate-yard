@@ -1,0 +1,15 @@
+{
+  "id": "k019",
+  "title": "Elbow Stack",
+  "author_note": "Bring the three-crate stack around the wall and pack the west elbow last-in-first-out.",
+  "rows": [
+    "########",
+    "#.     #",
+    "#..# $ #",
+    "#  # $ #",
+    "#  # $ #",
+    "#      #",
+    "#  @   #",
+    "########"
+  ]
+}
