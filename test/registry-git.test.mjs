@@ -69,6 +69,7 @@ test('buildPuzzlesIndex populates every required field and skips broken or unsol
     height: 3,
     crates: 1,
     min_pushes: 1,
+    detour: 0, floor: 3,
   });
   assert.deepEqual(index.puzzles[1], {
     id: 'k002',
@@ -80,6 +81,7 @@ test('buildPuzzlesIndex populates every required field and skips broken or unsol
     height: 6,
     crates: 2,
     min_pushes: 4,
+    detour: 2, floor: 20,
   });
   assert.equal(skipped.length, 2);
   assert.deepEqual(skipped.map((s) => s.file).sort(), ['k003.json', 'k004.json']);

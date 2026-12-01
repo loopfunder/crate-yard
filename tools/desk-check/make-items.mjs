@@ -1,104 +1,61 @@
 #!/usr/bin/env node
 // Generates the work item files in desk/items/ (k001.json to k063.json):
 // three seed documentation items (k001 to k003) and sixty open work items
-// in four tiers of fifteen (k004 to k063).
+// across four wings (k004 to k063).
 //   node tools/desk-check/make-items.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { yardStudy } from './yard-studies.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ITEMS_DIR = join(ROOT, 'desk', 'items');
 
-const TIERS = [
-  {
-    tier: 1,
-    title: 'A warm-up',
-    points: 10,
-    spec: { max_width: 7, max_height: 7, min_crates: 2, max_crates: 2, min_pushes: 8 },
-  },
-  {
-    tier: 2,
-    title: 'A proper puzzle',
-    points: 20,
-    spec: { max_width: 8, max_height: 8, min_crates: 3, max_crates: 3, min_pushes: 20 },
-  },
-  {
-    tier: 3,
-    title: 'A hard one',
-    points: 30,
-    spec: { max_width: 9, max_height: 9, min_crates: 3, max_crates: 4, min_pushes: 40 },
-  },
-  {
-    tier: 4,
-    title: 'A brute',
-    points: 40,
-    spec: { max_width: 10, max_height: 10, min_crates: 4, max_crates: 5, min_pushes: 70 },
-  },
-];
+const profiles = {
+  starter: [1, 12, 16, 4, 10, 'light', 'Two loads in a small room keep reverse building and route checks short.'],
+  standard: [3, 24, 24, 8, 25, 'standard', 'Three loads compete for standing space. Expect to revise the staging order after solving.'],
+  showcase: [6, 42, 30, 18, 55, 'heavy', 'Long forced detours need many layouts and repeated shortest-route searches.'],
+};
 
-function cratePhrase(spec) {
-  return spec.min_crates === spec.max_crates
-    ? `exactly ${spec.min_crates} crates`
-    : `${spec.min_crates} to ${spec.max_crates} crates`;
-}
-
-function makeItem(id, { title, points, spec }) {
-  const slotPath = `puzzles/${id}.json`;
-  const crates = cratePhrase(spec);
-  const brief = [
-    `Build an original box-pushing puzzle for slot ${id} and save it at ${slotPath}.`,
-    `Your puzzle must fit in a closed grid at most ${spec.max_width} wide by ${spec.max_height} tall, use ${crates} (with the same number of marks), and have a shortest solution of at least ${spec.min_pushes} pushes.`,
-    `The file is JSON with four fields: "id" ("${id}"), "title" (your own name for the puzzle, 1 to 60 characters), an optional "author_note" (up to 200 characters), and "rows" (strings of #, space, ., $, *, @, +).`,
-    `See docs/PUZZLE.md for the full format, character meanings, and all rules the checker enforces.`,
-    `Work backwards from the solved position by pulling crates away from the marks, and write a small generator script to search tight rooms rather than guessing by hand; tight rooms with awkward corners make far better puzzles than big open halls.`,
-    `Choose any title you like for the puzzle itself. Check your file locally with: node tools/desk-check/local.mjs ${slotPath}`,
-    `Write one file at the slot path (${slotPath}) and nothing else; open your pull request titled exactly ${id}.`,
-  ].join('\n\n');
-
-  const acceptance = [
-    `One new JSON file at ${slotPath} (at most 4,096 bytes) matching docs/PUZZLE.md: grid at most ${spec.max_width} x ${spec.max_height}, ${crates}, solvable within the solver budget with a shortest solution of at least ${spec.min_pushes} pushes, and not a copy (or turn/mirror) of any existing puzzle.`,
-    `Running \`node tools/desk-check/local.mjs ${slotPath}\` must print a line starting with ACCEPTED.`,
-  ].join(' ');
-
-  return {
-    item_id: id,
-    title,
-    brief,
-    acceptance,
-    slot_path: slotPath,
-    check_kind: 'auto',
-    points,
-    depends_on: [],
-    spec: { ...spec },
-  };
+function makeItem(n) {
+  const id = 'k' + String(n).padStart(3, '0');
+  const wing = n <= 3 ? n - 1 : Math.floor((n - 4) / 15);
+  const tier = wing === 0 ? 'starter' : wing === 1 || (n >= 34 && n <= 40) ? 'standard' : 'showcase';
+  const [points, pushes, floor, detour, minutes, model, why] = profiles[tier];
+  const size = 7 + wing;
+  const min_crates = [2, 3, 3, 4][wing];
+  const max_crates = [2, 3, 4, 5][wing];
+  const min_pushes = Math.max(pushes, [8, 20, 40, 70][wing]);
+  const spec = { max_width: size, max_height: size, min_crates, max_crates, min_pushes,
+    quality: { min_floor: floor, min_detour: detour, min_distance: 6 } };
+  const study = yardStudy(n, spec);
+  const title = n <= 3 ? ['Side Bay','North Alcove','Three Pillars'][n-1] : study.name + ' · ' + study.wing;
+  const crates = min_crates === max_crates ? String(min_crates) : min_crates + '–' + max_crates;
+  const summary = n <= 3 ? [
+    'Guide both loads into the narrow east bay. This first room teaches how clearing one crate opens the approach for another.',
+    'Send three loads through a shared doorway into the northern alcove. This room introduces packing order under pressure.',
+    'Unpack the lower storeroom and thread each crate through the central hall. This study shows how a few pillars can force a long return trip.',
+  ][n-1] : `${study.instruction} in the ${study.wing.toLowerCase()}. Give this part of the book a ${crates}-crate route where at least ${detour} pushes pay for repositioning.`;
+  const needs = [
+    `Enclose at least ${floor} floor squares within ${size} × ${size}.`,
+    `Give ${crates} crates matching marks and make each crate work.`,
+    `Force at least ${min_pushes} optimal pushes, including ${detour} above the direct matching cost.`,
+    'Keep at least 6 floor, crate or mark differences from every room after best alignment.',
+  ];
+  const path = `puzzles/${id}.json`;
+  const detail = { summary, tier, effort: { minutes: wing === 3 ? 95 : wing === 2 && tier === 'standard' ? 40 : minutes, model, why },
+    preview: `thumbs/slot-${id}.svg`, needs };
+  return { item_id: id, title, brief: `${tier} room. ${summary}\n\n${needs.join(' ')} Work backwards from the marks. See docs/PUZZLE.md and docs/QUALITY.md. Add only ${path} and title the pull request ${id}. Check with node tools/desk-check/local.mjs ${path}.`,
+    acceptance: `${tier} · ${needs.join(' ')} Submit one valid JSON room of at most 4,096 bytes. The local checker must return ACCEPTED.`,
+    slot_path: path, check_kind: 'auto', points, depends_on: [], spec, detail };
 }
 
 export function buildAllItems() {
-  const items = [];
-  // Three seed documentation items: one each of tier 1, 2 and 3.
-  items.push(makeItem('k001', TIERS[0]));
-  items.push(makeItem('k002', TIERS[1]));
-  items.push(makeItem('k003', TIERS[2]));
-
-  // Four tiers of fifteen: k004..k018, k019..k033, k034..k048, k049..k063.
-  let num = 4;
-  for (const tier of TIERS) {
-    for (let i = 0; i < 15; i++) {
-      const id = `k${String(num++).padStart(3, '0')}`;
-      items.push(makeItem(id, tier));
-    }
-  }
-  return items;
+  return Array.from({ length: 63 }, (_, i) => makeItem(i + 1));
 }
 
-function main() {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   mkdirSync(ITEMS_DIR, { recursive: true });
-  const items = buildAllItems();
-  for (const item of items) {
-    writeFileSync(join(ITEMS_DIR, `${item.item_id}.json`), `${JSON.stringify(item, null, 2)}\n`);
-  }
-  console.log(`wrote ${items.length} item files to desk/items/`);
+  for (const item of buildAllItems()) writeFileSync(join(ITEMS_DIR, item.item_id + '.json'), JSON.stringify(item, null, 2) + '\n');
 }
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

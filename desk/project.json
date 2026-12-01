@@ -28,6 +28,8 @@
     "LICENSE",
     "LICENSE-PUZZLES",
     "NOTICE",
-    ".gitignore"
+    ".gitignore",
+    "thumbs/**",
+    "QUALITY_REPORT.md"
   ]
 }

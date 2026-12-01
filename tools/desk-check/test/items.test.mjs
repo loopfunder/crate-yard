@@ -8,9 +8,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isSafePath, ITEM_ID_RE } from '../lib/common.mjs';
 
+import { buildAllItems } from '../make-items.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec'].sort();
-const SPEC_KEYS = ['max_width', 'max_height', 'min_crates', 'max_crates', 'min_pushes'].sort();
+const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec', 'detail'].sort();
+const SPEC_KEYS = ['max_width', 'max_height', 'min_crates', 'max_crates', 'min_pushes', 'quality'].sort();
 
 const project = loadProject(join(ROOT, 'desk', 'project.json'));
 const itemsDir = join(ROOT, 'desk', 'items');
@@ -66,29 +67,21 @@ for (const { file, item } of items) {
   });
 }
 
-test('tier specs for k004 to k063 match the four-tier schedule', () => {
-  const byId = new Map(items.map((i) => [i.item.item_id, i.item]));
-  const tiers = [
-    [4, 18, 'A warm-up', { max_width: 7, max_height: 7, min_crates: 2, max_crates: 2, min_pushes: 8 }, 10],
-    [19, 33, 'A proper puzzle', { max_width: 8, max_height: 8, min_crates: 3, max_crates: 3, min_pushes: 20 }, 20],
-    [34, 48, 'A hard one', { max_width: 9, max_height: 9, min_crates: 3, max_crates: 4, min_pushes: 40 }, 30],
-    [49, 63, 'A brute', { max_width: 10, max_height: 10, min_crates: 4, max_crates: 5, min_pushes: 70 }, 40],
-  ];
-  for (const [start, end, title, spec, points] of tiers) {
-    for (let n = start; n <= end; n++) {
-      const id = `k${String(n).padStart(3, '0')}`;
-      const item = byId.get(id);
-      assert.ok(item, `missing ${id}`);
-      assert.equal(item.title, title, id);
-      assert.equal(item.points, points, id);
-      assert.equal(item.check_kind, 'auto', id);
-      assert.deepEqual(item.depends_on, [], id);
-      assert.deepEqual(item.spec, spec, id);
-      assert.equal(item.slot_path, `puzzles/${id}.json`, id);
-      assert.ok(item.brief.includes(`node tools/desk-check/local.mjs puzzles/${id}.json`), `${id}: brief includes exact check command`);
-      assert.ok(item.brief.includes('docs/PUZZLE.md'), `${id}: brief points to docs/PUZZLE.md`);
-      assert.ok(item.acceptance.includes('ACCEPTED'), `${id}: acceptance mentions ACCEPTED`);
-    }
+test('every checked-in commission reproduces exactly and meets desk detail limits', () => {
+  assert.deepEqual(items.map(({ item }) => item), buildAllItems());
+  for (const { item } of items) {
+    const d = item.detail;
+    assert.deepEqual(Object.keys(d).sort(), ['effort','needs','preview','summary','tier']);
+    assert.ok(d.summary.length >= 20 && d.summary.length <= 600);
+    assert.equal(item.points, { starter: 1, standard: 3, showcase: 6 }[d.tier]);
+    assert.deepEqual(Object.keys(d.effort).sort(), ['minutes','model','why']);
+    assert.ok(['light','standard','heavy'].includes(d.effort.model));
+    assert.ok(Number.isInteger(d.effort.minutes) && d.effort.minutes >= 1 && d.effort.minutes <= 600);
+    assert.ok(d.effort.why.length > 0 && d.effort.why.length <= 200);
+    assert.equal(d.preview, 'thumbs/slot-' + item.item_id + '.svg');
+    assert.ok(d.needs.length >= 1 && d.needs.length <= 8 && d.needs.every(line => line.length && line.length <= 120));
+    assert.ok(item.brief.includes('node tools/desk-check/local.mjs ' + item.slot_path));
+    assert.ok(item.brief.includes('docs/PUZZLE.md') && item.acceptance.includes('ACCEPTED'));
   }
 });
 

@@ -1,0 +1,142 @@
+{
+  "k001": {
+    "sha256": "ebff0c3a01e44e4c679e61b15c36111a71a21e50119b041ce1b4bc9882bcc1c3",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k002": {
+    "sha256": "fea9da11ef40f96db04dabd9e2a9b167d97766c12e90595c5ec68ff41e385e99",
+    "spec": {
+      "max_width": 8,
+      "max_height": 8,
+      "min_crates": 3,
+      "max_crates": 3,
+      "min_pushes": 20
+    }
+  },
+  "k003": {
+    "sha256": "d031161ec287b764139e5ffb2396dc855ba4ce27ffe365e6d9bb67e0c201dfbf",
+    "spec": {
+      "max_width": 9,
+      "max_height": 9,
+      "min_crates": 3,
+      "max_crates": 4,
+      "min_pushes": 40
+    }
+  },
+  "k004": {
+    "sha256": "539ff8c4ec1739f4ff10b38a7c8a085d185f56cd00b8533d4df4056febb742b8",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k005": {
+    "sha256": "beb80b1c76dfa237b7e0ab693f86682230ab5aa8097da43251b12a53b75beaef",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k006": {
+    "sha256": "cbd1aca415a666617146dcd9f62eb4296d6b17c2cd84dfdae517ea9628ebb970",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k007": {
+    "sha256": "32c960db8770facb31f78cee99cfcfe97837204828108b47646afcfeab02083f",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k008": {
+    "sha256": "d7bcdae761e34fece7e80f6eeb39fc347537fbbe0a7063a8879e54345fbb1cc2",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k009": {
+    "sha256": "8c12cd541cb95194078ca5af40212dcd8f06e5a4a44a20da4999755594bb1048",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k010": {
+    "sha256": "e2bb1c6ac44660cce853260356274b4f6853479d66ae77dd8ba7b405a9eb7d1c",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k012": {
+    "sha256": "968d8c9ffbcd7acee157bc57e4150bc1f312ecd209ce70ce4976400f05aba013",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_crates": 2,
+      "max_crates": 2,
+      "min_pushes": 8
+    }
+  },
+  "k019": {
+    "sha256": "e8213ca8da5db2b3075496cabf2b33d164adbfc7c7e6161652b4c8075e67b006",
+    "spec": {
+      "max_width": 8,
+      "max_height": 8,
+      "min_crates": 3,
+      "max_crates": 3,
+      "min_pushes": 20
+    }
+  },
+  "k020": {
+    "sha256": "8c69e8dc8b9d563272fb65e03d6e24b767ee2ac1fffa9e73d0b80d90dd864ff5",
+    "spec": {
+      "max_width": 8,
+      "max_height": 8,
+      "min_crates": 3,
+      "max_crates": 3,
+      "min_pushes": 20
+    }
+  },
+  "k023": {
+    "sha256": "23aa89eda61e598cd706833618ee4f2b041989d7fc9fdb2587463fc47f87bea3",
+    "spec": {
+      "max_width": 8,
+      "max_height": 8,
+      "min_crates": 3,
+      "max_crates": 3,
+      "min_pushes": 20
+    }
+  }
+}

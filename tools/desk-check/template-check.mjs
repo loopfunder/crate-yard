@@ -2,13 +2,21 @@
 // CI calls puzzle.mjs directly with the same functions.
 // Copies are compared with the puzzles/ folder and specs are read from
 // desk/items/ of the checkout it runs in, leaving out the slot being checked.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { checkPuzzle, loadSpec, loadExistingKeys, statsSummary } from './puzzle.mjs';
 
-export async function runTemplateCheck({ text, itemId, path, root }) {
+export async function runTemplateCheck({ text, itemId, path, root, published = false }) {
   let spec;
   try {
     spec = loadSpec(join(root, 'desk', 'items'), itemId);
+    if (published) {
+      const archive = JSON.parse(readFileSync(join(root, 'desk/legacy.json'), 'utf8'))[itemId];
+      if (archive && archive.sha256 === createHash('sha256').update(text).digest('hex')) {
+        spec = { ...archive.spec, quality: { min_floor: 1, min_detour: 0, min_distance: 0 } };
+      }
+    }
   } catch (e) {
     return { stage: 'puzzle', accepted: false, item_id: itemId, reason: e.message };
   }

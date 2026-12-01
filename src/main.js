@@ -74,7 +74,18 @@ export async function loadBook(fetchBook = fetch) {
       ids.add(entry.id);
       return { ...entry, position };
     });
-    return { puzzles, fallback: false };
+    const result = { puzzles, fallback: false };
+    if (Array.isArray(data.open)) {
+      result.open = data.open.filter(slot => {
+        const d = slot?.detail;
+        return isBookId(slot?.id) && !ids.has(slot.id) && validText(slot.title, 120)
+          && ["starter", "standard", "showcase"].includes(d?.tier)
+          && validText(d.summary, 600) && d.preview === `thumbs/slot-${slot.id}.svg`
+          && Number.isInteger(d.effort?.minutes) && ["light","standard","heavy"].includes(d.effort.model)
+          && validText(d.effort.why, 200) && Array.isArray(d.needs) && d.needs.every(line => validText(line, 120));
+      });
+    }
+    return result;
   } catch {
     return {
       puzzles: samples.map((sample) => ({ ...sample, position: parse(sample.rows) })),
@@ -119,7 +130,7 @@ function element(tag, className, label) {
 function renderAuthor(byline, author) {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author);
-  const name = author?.startsWith("~") ? author.slice(1) : author;
+  const name = author;
   if (!name || name === "unknown") {
     byline.textContent = "Builder unlisted";
     return;
@@ -199,9 +210,17 @@ function bookCard(puzzle, score) {
   link.href = `#${puzzle.id}`;
   const preview = element("div", "preview");
   preview.setAttribute("aria-hidden", "true");
-  const board = element("div", "board board--preview");
-  renderBoard(board, puzzle.position);
-  preview.append(element("span", "card-id", puzzle.id), board, element("span", "open-arrow", "↗"));
+  if (isBookId(puzzle.id)) {
+    const image = element("img", "room-plate");
+    image.src = `./thumbs/${puzzle.id}.svg`;
+    image.alt = "";
+    image.loading = "lazy";
+    preview.append(image);
+  } else {
+    const board = element("div", "board board--preview");
+    renderBoard(board, puzzle.position);
+    preview.append(board);
+  }
 
   const summary = element("div", "card-summary");
   summary.append(element("h3", "card-title", puzzle.title));
@@ -213,6 +232,27 @@ function bookCard(puzzle, score) {
   card.append(link, author, facts);
   if (score !== undefined) card.append(element("p", "card-solved", `✓ Solved · Your best ${pushCount(score)}`));
   return { card, link };
+}
+
+function slotCard(slot) {
+  const { detail } = slot;
+  const card = element("li", "puzzle-card slot-card");
+  const image = element("img", "study-plate");
+  image.src = "./" + detail.preview;
+  image.alt = `Proposed loading plan for ${slot.id}`;
+  image.loading = "lazy";
+  const body = element("div", "slot-body");
+  const estimate = detail.effort;
+  const requirements = element("details");
+  const needs = element("ul");
+  for (const line of detail.needs) needs.append(element("li", null, line));
+  requirements.append(element("summary", null, "Room requirements"), needs, element("p", null, estimate.why));
+  const link = element("a", "next", "Add this piece with your own agent ↗");
+  link.href = "https://loopfunder.com/help-build/crate-yard";
+  body.append(element("p", "mono", `${slot.id} · ${detail.tier} · ${estimate.minutes} min · ${estimate.model}`),
+    element("h3", "card-title", slot.title), element("p", null, detail.summary), requirements, link);
+  card.append(image, body);
+  return card;
 }
 
 function setupTheme(button, storage) {
@@ -272,10 +312,19 @@ async function mount() {
     event.preventDefault();
     get("content").focus();
   });
-  const { puzzles, fallback } = await loadBook();
+  const { puzzles, open = [], fallback } = await loadBook();
+  get("commissions").hidden = !open.length;
+  const filter = get("tier-filter");
+  function renderSlots() {
+    const slots = open.filter(slot => filter.value === "all" || slot.detail.tier === filter.value);
+    get("slot-list").replaceChildren(...slots.map(slotCard));
+    get("slot-count").textContent = `${slots.length} open rooms`;
+  }
+  renderSlots();
+  filter.addEventListener("change", renderSlots);
   get("loading").hidden = true;
   get("empty").hidden = puzzles.length > 0;
-  const first = puzzles[0];
+  const first = puzzles.find(p => p.tier === "showcase") ?? puzzles[0];
   const start = get("start-puzzle");
   if (first) {
     start.href = `#${first.id}`;
@@ -383,10 +432,13 @@ async function mount() {
     turn = startGame(puzzle.position);
     title.textContent = puzzle.title;
     renderAuthor(author, puzzle.author);
-    get("note-panel").open = false;
+    get("note-panel").open = true;
     get("note-panel").hidden = !puzzle.author_note;
     get("puzzle-id").textContent = `Room / ${puzzle.id}`;
     get("puzzle-facts").textContent = puzzleFacts(puzzle);
+    const routeNote = get("route-note");
+    routeNote.hidden = !Number.isInteger(puzzle.detour);
+    routeNote.textContent = routeNote.hidden ? "" : `The room has ${puzzle.floor} floor squares. The direct crate-to-mark distances add up to ${puzzle.min_pushes - puzzle.detour} pushes. Here the layout adds ${puzzle.detour}, for a proven minimum of ${puzzle.min_pushes}.`;
     document.title = `${puzzle.title} · Crate Yard`;
     nextButton.href = puzzles.length === 1 ? "#collection" : `#${puzzles[(puzzles.indexOf(puzzle) + 1) % puzzles.length].id}`;
     nextButton.firstChild.textContent = puzzles.length === 1 ? "Collection " : "Next puzzle ";

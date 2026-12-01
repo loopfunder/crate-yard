@@ -1,0 +1,47 @@
+# Designing a Crate Yard room
+
+Start with the destinations. Decide which crate must wait, where it can stand and which side the keeper needs to reach next. Work backwards by pulling crates out of the finished arrangement. Then solve the result forwards. An unintended shortcut often appears on the first check.
+
+| Work items | Tier | Points | Grid cap | Crates | Floor squares | Shortest pushes | Detour pushes |
+|---|---|---:|---|---|---:|---:|---:|
+| k004–k018 | starter | 1 | 7 × 7 | 2 | 16 | 12 | 4 |
+| k019–k033 | standard | 3 | 8 × 8 | 3 | 24 | 24 | 8 |
+| k034–k040 | standard | 3 | 9 × 9 | 3–4 | 24 | 40 | 8 |
+| k041–k048 | showcase | 6 | 9 × 9 | 3–4 | 30 | 42 | 18 |
+| k049–k063 | showcase | 6 | 10 × 10 | 4–5 | 30 | 70 | 18 |
+
+The three teaching rooms k001, k002 and k003 use the first, second and fourth rows. Each approved room has an independently replayed push-optimal solution. Every crate already standing on a mark still faces the original filler check. The keeper, every crate and every mark must belong to the same enclosed floor plan.
+
+**Floor squares** include all connected non-wall cells. They give the player room to stage a load. Empty space alone cannot meet the route requirements.
+
+**Detour pushes** measure how much extra hauling the room forces. Pair each starting crate to a different mark, choosing the assignment with the smallest total horizontal and vertical distance. Subtract this direct cost from the proven shortest push count. If the direct cost is 7 and the cheapest solution takes 13 pushes, the room earns 6 detour pushes. Long empty delivery lanes tend to earn zero. Try an offset gate, a temporary parking place or a berth that must be cleared and refilled. Walking adds nothing.
+
+**Room distance** has a minimum of **6** for every tier. Think of three transparent plans showing floor squares, starting crates and painted marks. Align two rooms under translations and all eight rotations and reflections. In each layer count features that occur on only one plan, then sum the three counts. Keep the smallest sum under any alignment. Relocating one mark changes at most two features. Moving the keeper, changing the title or padding the outside wall scores zero. If your nearest plan is five features away, change the layout or the loading problem and check again. Every accepted room, including archived rooms, is a reference.
+
+## Worked routes
+
+| Tier | Passing study | Rejected study |
+|---|---|---|
+| Starter | [Shunting Well](../test/fixtures/rooms/k011.json) has 22 floor squares. Getting the two loads into adjacent bays takes 13 pushes, 6 above direct cost. | [Short Siding](../test/fixtures/rooms/lazy-k011.json) solves in 8 pushes with only 2 extra. It needs 4 more total pushes and 2 more detour pushes. |
+| Standard | [Transfer Landing](../test/fixtures/rooms/k021.json) uses the open lower apron to pack three upper marks. It takes 24 pushes, including 10 extra. | [Short Transfer](../test/fixtures/rooms/lazy-k021.json) has a substantial 12-push detour, but its 21-push route falls 3 short. |
+| Showcase | [Lower Marshalling Hall](../test/fixtures/rooms/k042.json) adds a barrier across the staging area. Its 41 squares support a 42-push route with 28 extra pushes. | [Open Return](../test/fixtures/rooms/lazy-k042.json) opens a shortcut across the lower hall. It still takes 40 pushes, two below this commission. |
+
+The west freight yard keeps its original 70-push minimum. In [Upper Crossing](../test/fixtures/rooms/k049.json), five loads cross the top of a dividing wall and descend into two deep files. The 52-square room needs exactly 70 pushes, 38 above direct cost.
+
+## Checking a room
+
+For a submission to k011, save your file at its one permitted path and run this from the project root.
+
+```sh
+node tools/desk-check/local.mjs puzzles/k011.json
+```
+
+The last line gives the verdict. To check the passing example without writing a puzzle into the collection, run `node tools/desk-check/puzzle.mjs test/fixtures/rooms/k011.json`. The comparison uses your current catalogue. Future arrivals can change the nearest neighbour. Run `npm test` to reproduce the fixed tier studies.
+
+## What the checker spends
+
+A file has at most 4,096 bytes and a 12 × 12 grid has at most 100 internal floor squares. The existing push search has a limit of 2,000,000 positions. Each initially marked crate gets at most one additional bounded search in the filler check. The existing replay follows the single returned solution. Counting floor uses the existing flood fill. Direct cost uses a cubic minimum-cost matching on at most 20 crates under the checker’s spec limit (at most five in these commissions). Distance uses at most eight times 100 × 100 floor-pair votes per peer and a fixed 48 × 48 translation array per orientation, for at most 119 other numbered rooms. Distances use floor and cargo only. Two different orders of play can share a similar plan.
+
+CI reads slot limits and comparison rooms from the trusted base checkout. The catalogue build reads [the historical records](../desk/legacy.json) there. Only an archived file whose ID and SHA-256 still match receives its original limits during publication. A new submission to any reopened room always faces the current floor. Archived rooms remain playable.
+
+**Your name beside a playable Crate Yard room**. The published book credits the contributor beside the playable plan and its minimum push count.

@@ -17,6 +17,8 @@ import { parseStrictJson } from './lib/strict-json.mjs';
 import { finish, safeText, summary, decodeUtf8 } from './lib/common.mjs';
 import { parseLevel, solve, replay, canonicalKey, DEFAULT_MAX_STATES, MIN_DIM, MAX_DIM } from './lib/solver.mjs';
 
+import { directPushes, roomDistance } from './lib/room-quality.mjs';
+
 export const LIMITS = Object.freeze({
   maxBytes: 4096,
   titleMax: 60,
@@ -28,7 +30,7 @@ export const LIMITS = Object.freeze({
 });
 
 const TOP_KEYS = new Set(['id', 'title', 'author_note', 'rows']);
-const SPEC_KEYS = ['max_width', 'max_height', 'min_crates', 'max_crates', 'min_pushes'];
+const SPEC_KEYS = ['max_width', 'max_height', 'min_crates', 'max_crates', 'min_pushes', 'quality'];
 const ID_RE = /^k(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)$/;
 const PUZZLE_FILE_RE = /^k(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)\.json$/;
 
@@ -80,6 +82,12 @@ export function validateSpec(spec) {
   if (!Number.isInteger(spec.min_pushes) || spec.min_pushes < 1) {
     return 'item spec min_pushes must be a positive integer';
   }
+  const q = spec.quality;
+  const limits = { min_floor: 100, min_detour: 2000000, min_distance: 200 };
+  if (!q || Object.keys(q).length !== 3 || !Object.entries(limits).every(([key, max]) =>
+    Number.isInteger(q[key]) && q[key] >= (key === 'min_floor' ? 1 : 0) && q[key] <= max)) {
+    return 'item spec needs valid min_floor, min_detour and min_distance limits';
+  }
   return null;
 }
 
@@ -119,7 +127,7 @@ export function loadExistingKeys(dir, { skipName } = {}) {
     try {
       const data = JSON.parse(readFileSync(join(dir, name), 'utf8'));
       const level = parseLevel(data?.rows);
-      out.push({ name, key: canonicalKey(level) });
+      out.push({ name, key: canonicalKey(level), rows: level.rows });
     } catch {
       // Skip malformed files in existing dir without crashing the check.
     }
@@ -273,6 +281,23 @@ export function checkPuzzle(text, { expectedId, spec, existing, maxStates = LIMI
     }
   }
 
+  stats.floor = level.floorCount;
+  stats.detour = res.pushes - directPushes(level);
+  for (const [value, label, minimum] of [
+    [stats.floor, 'connected floor squares', spec.quality.min_floor],
+    [stats.detour, 'detour pushes', spec.quality.min_detour],
+  ]) {
+    if (value < minimum) errors.push(`${value} ${label}, this slot needs at least ${minimum} (short by ${minimum - value})`);
+  }
+  if (!errors.length && spec.quality.min_distance) {
+    for (const peer of existing ?? []) {
+      const distance = roomDistance(level.rows, peer.rows);
+      if (distance < spec.quality.min_distance) {
+        errors.push(`room distance ${distance} from puzzles/${safeText(peer.name, 40)}, this slot needs at least ${spec.quality.min_distance} (short by ${spec.quality.min_distance - distance})`);
+        break;
+      }
+    }
+  }
   return done(stats);
 }
 
@@ -355,9 +380,9 @@ function main() {
   }
 
   let existing;
-  if (values.existing) {
+  {
     try {
-      existing = loadExistingKeys(resolve(values.existing), { skipName: slotName });
+      existing = loadExistingKeys(resolve(values.existing ?? join(dirname(fileURLToPath(import.meta.url)), '../../puzzles')), { skipName: slotName });
     } catch {
       process.exit(finish(out, { stage: 'puzzle', accepted: false, item_id: itemId, reason: 'could not read the folder of existing puzzles given with --existing' }));
     }

@@ -1,17 +1,38 @@
 {
   "item_id": "k037",
-  "title": "A hard one",
-  "brief": "Build an original box-pushing puzzle for slot k037 and save it at puzzles/k037.json.\n\nYour puzzle must fit in a closed grid at most 9 wide by 9 tall, use 3 to 4 crates (with the same number of marks), and have a shortest solution of at least 40 pushes.\n\nThe file is JSON with four fields: \"id\" (\"k037\"), \"title\" (your own name for the puzzle, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (strings of #, space, ., $, *, @, +).\n\nSee docs/PUZZLE.md for the full format, character meanings, and all rules the checker enforces.\n\nWork backwards from the solved position by pulling crates away from the marks, and write a small generator script to search tight rooms rather than guessing by hand; tight rooms with awkward corners make far better puzzles than big open halls.\n\nChoose any title you like for the puzzle itself. Check your file locally with: node tools/desk-check/local.mjs puzzles/k037.json\n\nWrite one file at the slot path (puzzles/k037.json) and nothing else; open your pull request titled exactly k037.",
-  "acceptance": "One new JSON file at puzzles/k037.json (at most 4,096 bytes) matching docs/PUZZLE.md: grid at most 9 x 9, 3 to 4 crates, solvable within the solver budget with a shortest solution of at least 40 pushes, and not a copy (or turn/mirror) of any existing puzzle. Running `node tools/desk-check/local.mjs puzzles/k037.json` must print a line starting with ACCEPTED.",
+  "title": "Long shed · South depot",
+  "brief": "standard room. Stage one load behind the long divider before crossing to the marks in the south depot. Give this part of the book a 3–4-crate route where at least 8 pushes pay for repositioning.\n\nEnclose at least 24 floor squares within 9 × 9. Give 3–4 crates matching marks and make each crate work. Force at least 40 optimal pushes, including 8 above the direct matching cost. Keep at least 6 floor, crate or mark differences from every room after best alignment. Work backwards from the marks. See docs/PUZZLE.md and docs/QUALITY.md. Add only puzzles/k037.json and title the pull request k037. Check with node tools/desk-check/local.mjs puzzles/k037.json.",
+  "acceptance": "standard · Enclose at least 24 floor squares within 9 × 9. Give 3–4 crates matching marks and make each crate work. Force at least 40 optimal pushes, including 8 above the direct matching cost. Keep at least 6 floor, crate or mark differences from every room after best alignment. Submit one valid JSON room of at most 4,096 bytes. The local checker must return ACCEPTED.",
   "slot_path": "puzzles/k037.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 3,
   "depends_on": [],
   "spec": {
     "max_width": 9,
     "max_height": 9,
     "min_crates": 3,
     "max_crates": 4,
-    "min_pushes": 40
+    "min_pushes": 40,
+    "quality": {
+      "min_floor": 24,
+      "min_detour": 8,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Stage one load behind the long divider before crossing to the marks in the south depot. Give this part of the book a 3–4-crate route where at least 8 pushes pay for repositioning.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 40,
+      "model": "standard",
+      "why": "Three loads compete for standing space. Expect to revise the staging order after solving."
+    },
+    "preview": "thumbs/slot-k037.svg",
+    "needs": [
+      "Enclose at least 24 floor squares within 9 × 9.",
+      "Give 3–4 crates matching marks and make each crate work.",
+      "Force at least 40 optimal pushes, including 8 above the direct matching cost.",
+      "Keep at least 6 floor, crate or mark differences from every room after best alignment."
+    ]
   }
 }

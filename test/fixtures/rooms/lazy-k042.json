@@ -1,0 +1,16 @@
+{
+  "id": "k042",
+  "title": "Open Return",
+  "author_note": "The wider return lane lets the last load through early.",
+  "rows": [
+    "#########",
+    "#. ..   #",
+    "###  #  #",
+    "#  ## @ #",
+    "# $  #  #",
+    "#   #   #",
+    "# $$    #",
+    "#       #",
+    "#########"
+  ]
+}

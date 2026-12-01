@@ -49,6 +49,13 @@
         <div class="empty" id="empty" hidden><h3>The first room is still open.</h3><p>Bring a puzzle of your own. Once it passes the check, it appears here for everyone to play.</p></div>
         <ul class="puzzle-list" id="puzzle-list"></ul>
       </section>
+      <section class="collection" id="commissions" aria-labelledby="open-title" hidden>
+        <div class="collection-heading"><h2 id="open-title">Open rooms</h2>
+          <label class="mono">Show <select id="tier-filter"><option value="all">All tiers</option><option>starter</option><option>standard</option><option>showcase</option></select></label>
+        </div>
+        <p class="mono" id="slot-count" role="status"></p>
+        <ul class="puzzle-list" id="slot-list"></ul>
+      </section>
     </section>
     <section class="play" id="play" aria-labelledby="puzzle-title" hidden>
       <a class="back" id="back" href="#collection"><span aria-hidden="true">←</span> Collection</a>
@@ -57,6 +64,7 @@
           <p class="eyebrow"><span class="rule"></span><span id="puzzle-id"></span></p>
           <h2 id="puzzle-title" tabindex="-1"></h2>
           <p class="byline" id="puzzle-author"></p>
+          <p class="route-note" id="route-note"></p>
           <div class="play-meta"><p class="facts" id="puzzle-facts"></p><button class="copy" type="button" id="copy-link">Copy link</button></div>
           <p class="sr-only" id="copy-status" role="status"></p>
           <label id="manual-copy" hidden>Copy this puzzle address<input type="text" readonly></label>
@@ -81,7 +89,7 @@
       </div>
     </section>
     <noscript><style>#loading,.hero-actions,#book-count,#theme{display:none}</style><p>Enable JavaScript to load the collection and play the puzzles.</p></noscript>
-    <aside class="join"><div><h2>Build a room of your own.</h2><p>A program checks the puzzle and solves it before it joins the book. Nobody approves it by hand.</p></div><a href="https://loopfunder.com/help-build/crate-yard">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+    <aside class="join"><div><h2>Build a room of your own.</h2><p>Your name beside a playable Crate Yard room. Players see your public handle as they try to match its fewest possible pushes.</p></div><a href="https://loopfunder.com/help-build/crate-yard">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
   <footer class="wrap"><span>Crate Yard <span class="sep">/</span> Loopfunder</span><div><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-PUZZLES">Puzzles · CC BY 4.0</a><a href="https://github.com/loopfunder/crate-yard">Source <span aria-hidden="true">↗</span></a></div></footer>
 </body>

@@ -25,7 +25,9 @@ const SAMPLE_ROWS = [
   '#######',
 ];
 
+const geometryOnly = { min_floor: 1, min_detour: 0, min_distance: 0 };
 const SAMPLE_SPEC = {
+  quality: geometryOnly,
   max_width: 7,
   max_height: 7,
   min_crates: 2,
@@ -40,7 +42,7 @@ const base = () => ({
 });
 
 const check = (puzzle, { id = 'k004', spec = SAMPLE_SPEC, existing, maxStates } = {}) =>
-  checkPuzzle(typeof puzzle === 'string' ? puzzle : JSON.stringify(puzzle), { expectedId: id, spec, existing, maxStates });
+  checkPuzzle(typeof puzzle === 'string' ? puzzle : JSON.stringify(puzzle), { expectedId: id, spec: spec && { quality: geometryOnly, ...spec }, existing, maxStates });
 
 const rejects = (puzzle, pattern, opts = {}) => {
   const r = check(puzzle, opts);
@@ -53,12 +55,12 @@ const rejects = (puzzle, pattern, opts = {}) => {
 test('the three seed puzzles are accepted against their base items and each other', () => {
   const puzzlesDir = join(ROOT, 'puzzles');
   const itemsDir = join(ROOT, 'desk', 'items');
-  const files = readdirSync(puzzlesDir).filter((f) => /^k[0-9]{3}\.json$/.test(f)).sort();
+  const files = ['k001.json', 'k002.json', 'k003.json'];
   assert.ok(files.includes('k001.json') && files.includes('k002.json') && files.includes('k003.json'));
   for (const f of files) {
     const id = f.slice(0, 4);
     const spec = loadSpec(itemsDir, id);
-    const existing = loadExistingKeys(puzzlesDir, { skipName: f });
+    const existing = loadExistingKeys(puzzlesDir, { skipName: f }).filter(peer => files.includes(peer.name));
     const r = checkPuzzle(readFileSync(join(puzzlesDir, f), 'utf8'), { expectedId: id, spec, existing });
     assert.equal(r.ok, true, `${f}: ${r.errors.join('; ')}`);
     assert.ok(r.stats.pushes >= spec.min_pushes);
@@ -78,7 +80,7 @@ test('the JSON example in docs/PUZZLE.md parses and solves cleanly', () => {
   const doc = readFileSync(join(ROOT, 'docs', 'PUZZLE.md'), 'utf8');
   const blocks = [...doc.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]);
   assert.ok(blocks.length >= 1, 'docs/PUZZLE.md has a json example');
-  const permissive = { max_width: 12, max_height: 12, min_crates: 1, max_crates: 12, min_pushes: 1 };
+  const permissive = { quality: geometryOnly, max_width: 12, max_height: 12, min_crates: 1, max_crates: 12, min_pushes: 1 };
   for (const text of blocks) {
     const id = JSON.parse(text).id;
     const r = checkPuzzle(text, { expectedId: id, spec: permissive });

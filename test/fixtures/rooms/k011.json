@@ -1,0 +1,14 @@
+{
+  "id": "k011",
+  "title": "Shunting Well",
+  "author_note": "Bring both loads below the broken divider to fill the pair of receiving marks.",
+  "rows": [
+    "#######",
+    "#     #",
+    "# $   #",
+    "##@$  #",
+    "# ##  #",
+    "#..   #",
+    "#######"
+  ]
+}

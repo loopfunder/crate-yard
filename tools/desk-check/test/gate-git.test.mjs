@@ -47,7 +47,7 @@ const GOOD_PUZZLE = {
 
 const K002_ITEM = {
   item_id: 'k002',
-  spec: { max_width: 7, max_height: 7, min_crates: 2, max_crates: 2, min_pushes: 4 },
+  spec: { quality: { min_floor: 1, min_detour: 0, min_distance: 0 }, max_width: 7, max_height: 7, min_crates: 2, max_crates: 2, min_pushes: 4 },
 };
 
 function makeRepo(prChange, proj = project) {

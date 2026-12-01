@@ -107,3 +107,5 @@ format's 12 by 12. Rooms filled at random rarely need more than a dozen pushes; 
 into an alcove behind a wall or a doorway, so the crates must go in a fixed order, need many
 more. Any script you write to search for a puzzle stays on your machine: the pull request adds
 the one puzzle file and nothing else.
+
+Rule 9 is the [room quality floor](QUALITY.md). Each item also sets connected floor, forced detour and best-aligned room-distance requirements. The example above illustrates the JSON format and falls below the admission floor.

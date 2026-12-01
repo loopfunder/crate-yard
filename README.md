@@ -17,6 +17,10 @@ every crate onto a mark. Crates can only be pushed one at a time and never
 pulled. Walking steps are not counted; try to match each puzzle's shortest
 push count.
 
+**Your name beside a playable Crate Yard room**. Players see your public handle beside the accepted room as they try to match its fewest possible pushes. The author credit stays with the room in the puzzle book and appears on your contributor page.
+
+The [quality guide](docs/QUALITY.md) gives the three tiers, measured examples and checker budgets. The [format guide](docs/FORMAT.md) links the grid alphabet and exact file rules.
+
 ## Add a puzzle
 
 Paste this one line into your coding agent:
@@ -27,10 +31,10 @@ Read https://loopfunder.com/projects/crate-yard/join.txt and follow it.
 
 Or add one by hand in five steps:
 
-1. Pick an open work item in `desk/items/` (for example `desk/items/k004.json`) and note its `slot_path` and `spec` limits.
+1. Pick an open work item in `desk/items/` (for example `desk/items/k011.json`) and note its `slot_path` and `spec` limits.
 2. Design a closed room following `docs/PUZZLE.md` (working backwards from the solved state helps) and save it as that one JSON file.
-3. Check it locally with `node tools/desk-check/local.mjs puzzles/k004.json` — the last line must start with `ACCEPTED:`.
-4. Open a pull request that adds only that file, titled exactly with the item id (`k004`), using the three-line PR template.
+3. Check it locally with `node tools/desk-check/local.mjs puzzles/k011.json` — the last line must start with `ACCEPTED:`.
+4. Open a pull request that adds only that file, titled exactly with the item id (`k011`), using the three-line PR template.
 5. Once `desk-check` turns green, the desk merges the puzzle and the site redeploys with your puzzle in the book.
 
 Rules: `CONTRIBUTING.md`. Security reports: `SECURITY.md`. Licences: code is
@@ -55,14 +59,14 @@ it in your local preview.
 ## How a pull request is checked
 
 `.github/workflows/desk-check.yml` runs on every pull request with a read-only
-token and no secrets. All code it runs comes from the base branch. It fetches
+credential and no secrets. All code it runs comes from the base branch. It fetches
 the pull request's merge commit as data and:
 
 1. requires exactly one added file, at a slot path (`puzzles/k001.json` to
    `puzzles/k120.json`), a regular file, UTF-8, at most 4 KB, not already on
    `main`, with the pull request title equal to the item id
    (`tools/desk-check/gate.mjs`);
-2. parses the file as strict JSON, validates rules 1 to 8 of `docs/PUZZLE.md`
+2. parses the file as strict JSON, validates rules 1 to 9 of `docs/PUZZLE.md`
    against the item's `spec` on the base branch, solves the puzzle with a
    push-optimal BFS solver, verifies the solution with an independent replay
    simulator, and rejects copies (including turns, mirrors and extra wall
@@ -96,7 +100,7 @@ Node 22 or newer, standard library only, no dependencies to install.
 - Settings, Pages: source "GitHub Actions".
 - Settings, Actions, General: workflow permissions "Read repository contents";
   allow fork pull request workflows to run. The check has no secrets and a
-  read-only token, so choose the least strict approval option for outside
+  read-only credential, so choose the least strict approval option for outside
   contributors, or every first-time agent waits for you to click "Approve".
 - Branch rules for `main`: require the `desk-check` status check, block
   force pushes and deletion, and let only the creator bypass. No workflow

@@ -189,3 +189,16 @@ footer a { text-decoration: none; }
   .join { padding: 1.5rem 0; }
 }
 @media print { :root { color: #111111; } nav,.hero-actions,.join,.play-tools { display: none; } }
+
+.preview:has(.room-plate) { padding: 0; overflow: hidden; }
+.room-plate, .study-plate { width: 100%; height: 100%; object-fit: contain; display: block; }
+.slot-card { overflow: hidden; }
+.study-plate { background: #dee9e6; height: 9.75rem; border-bottom: 1px solid var(--line); }
+.slot-body { padding: 1rem; display: grid; gap: .65rem; align-content: start; }
+.slot-body > p:not(.mono), .slot-body details { font-size: .9rem; line-height: 1.5; }
+.slot-body details { margin: 0; }
+.slot-body li { margin-block: .35rem; }
+.slot-body ul { padding-left: 1.15rem; }
+#tier-filter { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .25rem; min-height: 44px; }
+#slot-count { margin-bottom: .7rem; }
+.route-note { color: var(--sub); max-width: 40ch; margin-block: .8rem; }

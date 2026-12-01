@@ -24,6 +24,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePuzzleData } from '../desk-check/puzzle.mjs';
+import { readRecords, writeThumbs } from '../make-thumbs.mjs';
+import { directPushes } from '../desk-check/lib/room-quality.mjs';
 import { solve, replay } from '../desk-check/lib/solver.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -64,6 +66,8 @@ export function buildPuzzlesIndex(entries) {
         height: parsed.level.height,
         crates: parsed.level.crates.length,
         min_pushes: res.pushes,
+        detour: res.pushes - directPushes(parsed.level),
+        floor: parsed.level.floorCount,
       });
     } catch (err) {
       skipped.push({ file: e.file, reason: err?.message ?? 'failed to process puzzle' });
@@ -80,12 +84,23 @@ export function addedBy(file, cwd = ROOT) {
   return addedCredit("puzzles/" + file, cwd);
 }
 
+export function attachCommissions(index, items, seedIds) {
+  const occupied = new Set(index.puzzles.map(p => p.id));
+  const seeds = new Set(seedIds);
+  index.open = items.filter(item => !occupied.has(item.item_id) && !seeds.has(item.item_id))
+    .map(({ item_id, title, detail }) => ({ id: item_id, title, detail }));
+  for (const puzzle of index.puzzles) puzzle.tier = items.find(item => item.item_id === puzzle.id)?.detail.tier;
+}
+
 export function main() {
   const dir = join(ROOT, 'puzzles');
   const files = readdirSync(dir).filter((f) => /^k[0-9]{3}\.json$/.test(f));
   const entries = files.map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8'), ...addedBy(file) }));
   const { index, skipped } = buildPuzzlesIndex(entries);
   for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
+  const items = readRecords(join(ROOT, 'desk/items'));
+  attachCommissions(index, items, JSON.parse(readFileSync(join(ROOT, 'desk/kit.json'))).seedIds);
+  writeThumbs(items, index.puzzles, process.argv.includes('--check'));
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

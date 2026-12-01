@@ -1,0 +1,17 @@
+{
+  "id": "k049",
+  "title": "Upper Crossing",
+  "author_note": "A long partition splits the two stores. Work out how to fill the deep files without closing the return lane.",
+  "rows": [
+    "##########",
+    "#        #",
+    "#        #",
+    "#  ##    #",
+    "#  ## $  #",
+    "#  ##  $ #",
+    "#. ## $  #",
+    "#..## $$ #",
+    "#..##  @ #",
+    "##########"
+  ]
+}
