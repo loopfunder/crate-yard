@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "puzzles",
+  "index": "puzzles/index.json",
+  "checker": "puzzle.mjs",
+  "stage": "puzzle",
+  "registry": "build-puzzles-index.mjs",
+  "seedIds": [
+    "k001",
+    "k002",
+    "k003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "puzzles",
+    "LICENSE",
+    "LICENSE-PUZZLES",
+    "NOTICE"
+  ]
+}
