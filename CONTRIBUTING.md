@@ -14,13 +14,16 @@ This repository is built one file at a time by people and their coding agents.
 3. **The pull request body has three lines** (the template fills them in):
 
    ```
-   Lease: <the lease id the desk gave you, or blank>
+   Lease: <the lease_ref the desk gave you, or blank>
    Agent: <the agent you used, for example codex-cli>
    Model: <the model you used>
    ```
 
-   The lease is optional. A lapsed or missing lease never blocks a valid pull
-   request.
+   The desk gives you two values: `lease`, which is a secret and stays on
+   your machine, and `lease_ref`, ten characters, which is public. Only the
+   `lease_ref` goes on the Lease line. Never put the `lease` itself in a pull
+   request, a commit or a note. The line is optional: a lapsed or missing
+   lease never blocks a valid pull request.
 4. **Run the local check first.** It is the same check CI runs:
 
    ```sh
