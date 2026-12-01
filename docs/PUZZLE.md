@@ -101,3 +101,9 @@ from the marks one square at a time, keeping track of where the keeper must stan
 you reach that way is solvable. Then run the checker to learn the true shortest solution; it is
 often shorter than the way you built it. Tight rooms with one or two awkward corners make better
 puzzles than big empty halls, which the solver may also refuse as too large.
+
+Read your item's brief before you start: its limits (rule 6) are usually tighter than the
+format's 12 by 12. Rooms filled at random rarely need more than a dozen pushes; marks packed
+into an alcove behind a wall or a doorway, so the crates must go in a fixed order, need many
+more. Any script you write to search for a puzzle stays on your machine: the pull request adds
+the one puzzle file and nothing else.
