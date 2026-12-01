@@ -1,4 +1,6 @@
 import { countCovered, isClosed, isSolved, move, parse } from "./engine.js";
+import { validId as isBookId } from "./world.js";
+import { mountCollection } from "./collection.js";
 import { samples } from "./samples.js";
 
 const progressKey = "crate-yard:best-pushes";
@@ -32,11 +34,6 @@ export function undo(turn) {
   return turn.previous ?? turn;
 }
 
-function isBookId(id) {
-  return typeof id === "string" && /^k[0-9]{3}$/.test(id)
-    && Number(id.slice(1)) >= 1 && Number(id.slice(1)) <= 120;
-}
-
 function isPushCount(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
@@ -45,9 +42,9 @@ function validText(value, limit) {
   return typeof value === "string" && [...value].length <= limit;
 }
 
-export async function loadBook(fetchBook = fetch) {
+export async function loadBook(fetchBook = fetch, previous) {
   try {
-    const response = await fetchBook("./puzzles/index.json");
+    const response = await fetchBook("./puzzles/index.json", { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error("Book unavailable");
     const data = await response.json();
     if (!Array.isArray(data?.puzzles)) throw new Error("Invalid book");
@@ -87,6 +84,7 @@ export async function loadBook(fetchBook = fetch) {
     }
     return result;
   } catch {
+    if (previous) return previous;
     return {
       puzzles: samples.map((sample) => ({ ...sample, position: parse(sample.rows) })),
       fallback: true,
@@ -127,7 +125,7 @@ function element(tag, className, label) {
   return node;
 }
 
-function renderAuthor(byline, author) {
+function renderAuthor(byline, author, prefix = "By ") {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author);
   const name = author;
@@ -138,7 +136,7 @@ function renderAuthor(byline, author) {
 
   const attribution = element(hasHandle ? "a" : "span", null, name);
   if (hasHandle) attribution.href = `https://github.com/${author}`;
-  byline.append(element("span", null, "By "), attribution);
+  byline.append(element("span", null, prefix), attribution);
 }
 
 function renderBoard(board, position, direction, pushed) {
@@ -225,33 +223,11 @@ function bookCard(puzzle, score) {
   const summary = element("div", "card-summary");
   summary.append(element("h3", "card-title", puzzle.title));
   const author = element("p", "byline card-author");
-  renderAuthor(author, puzzle.author);
   const facts = element("div", "card-facts");
   facts.append(element("span", null, puzzleFacts(puzzle)), element("strong", null, `${pushCount(puzzle.min_pushes)} min`));
   link.append(preview, summary);
   card.append(link, author, facts);
   if (score !== undefined) card.append(element("p", "card-solved", `✓ Solved · Your best ${pushCount(score)}`));
-  return { card, link };
-}
-
-function slotCard(slot) {
-  const { detail } = slot;
-  const card = element("li", "puzzle-card slot-card");
-  const image = element("img", "study-plate");
-  image.src = "./" + detail.preview;
-  image.alt = `Proposed loading plan for ${slot.id}`;
-  image.loading = "lazy";
-  const body = element("div", "slot-body");
-  const estimate = detail.effort;
-  const requirements = element("details");
-  const needs = element("ul");
-  for (const line of detail.needs) needs.append(element("li", null, line));
-  requirements.append(element("summary", null, "Room requirements"), needs, element("p", null, estimate.why));
-  const link = element("a", "next", "Add this piece with your own agent ↗");
-  link.href = "https://loopfunder.com/help-build/crate-yard";
-  body.append(element("p", "mono", `${slot.id} · ${detail.tier} · ${estimate.minutes} min · ${estimate.model}`),
-    element("h3", "card-title", slot.title), element("p", null, detail.summary), requirements, link);
-  card.append(image, body);
   return card;
 }
 
@@ -312,31 +288,12 @@ async function mount() {
     event.preventDefault();
     get("content").focus();
   });
-  const { puzzles, open = [], fallback } = await loadBook();
-  get("commissions").hidden = !open.length;
-  const filter = get("tier-filter");
-  function renderSlots() {
-    const slots = open.filter(slot => filter.value === "all" || slot.detail.tier === filter.value);
-    get("slot-list").replaceChildren(...slots.map(slotCard));
-    get("slot-count").textContent = `${slots.length} open rooms`;
-  }
-  renderSlots();
-  filter.addEventListener("change", renderSlots);
-  get("loading").hidden = true;
-  get("empty").hidden = puzzles.length > 0;
-  const first = puzzles.find(p => p.tier === "showcase") ?? puzzles[0];
-  const start = get("start-puzzle");
-  if (first) {
-    start.href = `#${first.id}`;
-    start.hidden = false;
-    get("start-label").textContent = `Play ${first.title}`;
-    get("start-info").textContent = `${pushCount(first.min_pushes)} minimum`;
-  } else {
-    get("start-info").textContent = "Awaiting the first puzzle";
-  }
+  const published = await loadBook();
   const progress = readProgress(storage);
-  get("book-message").hidden = !fallback;
-  get("book-count").textContent = puzzleCount(puzzles.length);
+  const collection = mountCollection({book:published,loadBook,bookCard,renderAuthor,progress,onWorldChange() {
+    if ((puzzle && !collection.puzzles.some(p => p.id === puzzle.id)) ||
+        (!puzzle && collection.puzzles.some(p => '#'+p.id === location.hash))) route();
+  }});
 
   let puzzle;
   let turn;
@@ -406,6 +363,7 @@ async function mount() {
     get("manual-copy").hidden = true;
     get("copy-status").textContent = "";
     const previousPuzzle = puzzle;
+    const puzzles = collection.puzzles;
     puzzle = puzzles.find(({ id }) => window.location.hash === `#${id}`);
     const details = puzzle && {
       title: `${puzzle.title} · Crate Yard`,
@@ -413,17 +371,18 @@ async function mount() {
       url: window.location.href,
     };
     for (const { tag, field, initial } of shareTags) tag.content = details?.[field] ?? initial;
-    get("missing").hidden = Boolean(puzzle) || !/^#(?:k[0-9]+|sample-)/.test(location.hash);
+    collection.detail(puzzle?.id);
+    const isSlot = !puzzle && collection.openSlot(location.hash.slice(1));
+    get("missing").hidden = isSlot || Boolean(puzzle) || !/^#(?:k[0-9]+|sample-)/.test(location.hash);
     swipe = null;
     book.hidden = Boolean(puzzle);
     play.hidden = !puzzle;
 
     if (!puzzle) {
-      const cards = puzzles.map((entry) => bookCard(entry, progress.get(entry.id)));
-      list.replaceChildren(...cards.map(({ card }) => card));
+      collection.draw();
       document.title = "Crate Yard";
       if (previousPuzzle) {
-        const previousLink = cards[puzzles.indexOf(previousPuzzle)]?.link;
+        const previousLink = list.querySelector('[href="#' + previousPuzzle.id + '"]');
         (previousLink ?? get("book-title")).focus();
       }
       return;
@@ -514,6 +473,7 @@ async function mount() {
     if (event.pointerId === swipe?.id) swipe = null;
   });
 
+  collection.start();
   route();
 }
 

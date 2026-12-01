@@ -110,3 +110,24 @@ Node 22 or newer, standard library only, no dependencies to install.
   account and deletes them after merge or close.
 - The Pages deploy job in `.github/workflows/main.yml` is skipped while the
   repository is private.
+
+## Watch the yard
+
+The collection shows rooms being built and checks in progress. Open a commission to see its loading plan, tier, estimated effort and link to claim that room. Built cards open the puzzle player. The board can also link directly to a room using its fragment, such as `#k011`.
+
+Open `?replay=1` to watch the book fill, change playback speed or scrub to a placement or removal. **Return to live** restores the collection and resumes polling. Undated rooms use catalogue order. A former placement shows an outline when its original board is unavailable. With reduced motion, replay starts paused and visitors start hidden.
+
+The site reads playable rooms, commissions and previews from its own Pages assets. Activity and timeline are public reads. When the desk is unavailable, the local catalogue continues to refresh. If a refresh fails, players keep their last playable collection.
+
+### Render the replay
+
+Start with a built `puzzles/index.json` and its thumbnails. The optional capture uses an existing Playwright Chromium installation and `ffmpeg` on the command path. Run from this project directory.
+
+```sh
+node tools/make-replay.mjs
+node tools/viewer-interactions.mjs
+```
+
+Both commands accept a Playwright module entry path and a Chromium executable as their first two arguments. Add `--single-process` for a restricted headless runner. Capture reads the public timeline once. Add `--recorded-history` to render the bundled December 1 history offline. The recorder drives the viewer’s scrubber and writes [the room history film](shots/yard-history.webm) and [its poster](shots/yard-history.jpg). The [project recap](shots/replay.webm) and [recap poster](shots/replay.jpg) show the playable book.
+
+The interaction checks exercise 375 px and 1440 px viewports under a nested Pages path, using local fixtures for desk activity and presence. The existing Pages package includes `src/`, `puzzles/`, `thumbs/` and `shots/`. Browser tooling runs independently of the puzzle check and the Node test suite.

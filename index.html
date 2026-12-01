@@ -43,6 +43,22 @@
       </div>
       <section class="collection" id="collection" aria-labelledby="collection-title" tabindex="-1">
         <div class="collection-heading"><h2 id="collection-title">The collection</h2><span class="mono" id="book-count" role="status">Loading puzzles…</span></div>
+        <div class="world-tools" id="book-tools">
+          <a id="replay-link" href="?replay=1#collection">Replay</a>
+          <span id="visitors-tools"><button type="button" id="people" aria-pressed="false">Show visitors</button> <span id="people-count" class="mono"></span></span>
+        </div>
+        <section class="activity-panel" id="happening" aria-labelledby="happening-title">
+          <h3 id="happening-title">Happening now</h3><ul id="activity-list"></ul>
+          <p id="activity-change" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+        <section class="activity-panel" id="replay-panel" aria-label="Room replay" hidden>
+          <div class="collection-heading"><h3>Room replay</h3><span class="mono" id="replay-count"></span></div>
+          <p id="replay-caption" role="status"></p><p id="history-note"></p>
+          <label class="scrubber">Room history <input type="range" id="scrub" min="0" max="0" value="0" step="1"></label>
+          <div class="world-tools"><button id="replay-play" type="button">Play</button>
+            <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+            <button id="back-live" type="button">Return to live</button></div>
+        </section>
         <p id="missing" hidden>This room is unavailable. Choose a puzzle from the collection.</p>
         <p id="book-message" role="status" hidden>The collection could not be loaded. These three practice rooms are available to play.</p>
         <div id="loading" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -50,7 +66,7 @@
         <ul class="puzzle-list" id="puzzle-list"></ul>
       </section>
       <section class="collection" id="commissions" aria-labelledby="open-title" hidden>
-        <div class="collection-heading"><h2 id="open-title">Open rooms</h2>
+        <div class="collection-heading"><h2 id="open-title">Room commissions</h2>
           <label class="mono">Show <select id="tier-filter"><option value="all">All tiers</option><option>starter</option><option>standard</option><option>showcase</option></select></label>
         </div>
         <p class="mono" id="slot-count" role="status"></p>
@@ -63,7 +79,7 @@
         <div class="play-info">
           <p class="eyebrow"><span class="rule"></span><span id="puzzle-id"></span></p>
           <h2 id="puzzle-title" tabindex="-1"></h2>
-          <p class="byline" id="puzzle-author"></p>
+          <p class="byline" id="puzzle-author"></p><div class="world-tools" id="room-tools"></div>
           <p class="route-note" id="route-note"></p>
           <div class="play-meta"><p class="facts" id="puzzle-facts"></p><button class="copy" type="button" id="copy-link">Copy link</button></div>
           <p class="sr-only" id="copy-status" role="status"></p>
@@ -88,6 +104,14 @@
           <a class="next" id="next" href="#collection">Next puzzle <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
+    <dialog id="slot-dialog" aria-labelledby="slot-title">
+      <form method="dialog"><button autofocus aria-label="Close room details">Close</button></form>
+      <h2 id="slot-title"></h2><img id="slot-picture" width="480" height="240" alt="">
+      <p class="mono" id="slot-meta"></p><p id="slot-summary"></p><ul id="slot-needs"></ul><p id="slot-effort"></p>
+      <p id="slot-status" role="status"></p>
+      <div id="claim-action"><h3>How it works</h3><p>Reserve this room on the board and give its instructions to your agent.</p>
+        <a class="next" id="claim-link">Claim this spot</a></div>
+    </dialog>
     <noscript><style>#loading,.hero-actions,#book-count,#theme{display:none}</style><p>Enable JavaScript to load the collection and play the puzzles.</p></noscript>
     <aside class="join"><div><h2>Build a room of your own.</h2><p>Your name beside a playable Crate Yard room. Players see your public handle as they try to match its fewest possible pushes.</p></div><a href="https://loopfunder.com/help-build/crate-yard">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>

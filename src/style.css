@@ -202,3 +202,37 @@ footer a { text-decoration: none; }
 #tier-filter { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .25rem; min-height: 44px; }
 #slot-count { margin-bottom: .7rem; }
 .route-note { color: var(--sub); max-width: 40ch; margin-block: .8rem; }
+
+.world-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.world-tools :is(button,select,a), #slot-dialog button { padding: .45rem .8rem; min-height: 44px; border: 1px solid var(--line); background: var(--surface); color: var(--green); border-radius: .25rem; font: inherit; }
+.world-tools a { display: inline-flex; align-items: center; text-decoration: none; }
+.activity-panel { padding: 1rem; margin: .8rem 0 1.25rem; background: var(--surface); border-block: 1px solid var(--line); }
+.activity-panel h3, #slot-dialog h2 { font-family: var(--serif); font-weight: 500; margin: 0; }
+.activity-panel ul { margin: .5rem 0 0; padding-left: 1.2rem; color: var(--sub); font-size: .86rem; }
+.scrubber { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.scrubber input { min-width: 0; flex: 1; height: 44px; accent-color: var(--green); }
+#replay-panel .collection-heading { margin-bottom: .4rem; }
+.replaying .hero { display: none; }
+.slot-button { padding: 0; border: 0; background: transparent; text-align: left; width: 100%; height: 100%; color: inherit; }
+.slot-button:focus-visible { outline-offset: -4px; }
+.slot-button:hover .card-title { text-decoration: underline; }
+.slot-button .mono, #slot-dialog .mono { font-size: .76rem; }
+.room-state, .placed { font-size: .8rem; color: var(--green); }
+.placed { padding: .3rem .65rem; }
+.slot-card[data-state=claimed] .room-state::before { content: '⚑ '; }
+.slot-card[data-state=claimed] { border-top: 4px solid var(--green); }
+.slot-card:is([data-state=submitted],[data-state=checked],[data-state=agreeing]) { outline: 2px solid var(--amber); animation: check-room 1.8s ease-in-out infinite alternate; }
+@keyframes check-room { to { outline-color: var(--green); } }
+.arriving { animation: land-room 1.4s ease-out; }
+@keyframes land-room { from { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--amber); } }
+.historical { padding: 1.2rem; border-style: dashed; min-height: 10rem; }
+.visitors { position: absolute; top: .4rem; right: .4rem; padding: .15rem .4rem; background: var(--surface); color: var(--green); border-radius: .5rem; font: .75rem var(--mono); pointer-events: none; }
+#slot-dialog { width: min(29rem,calc(100% - 2rem)); max-height: 85dvh; overflow: auto; padding: 1.25rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .35rem; }
+#slot-dialog::backdrop { background: rgb(23 30 22 / .55); }
+#slot-dialog form { display: flex; justify-content: flex-end; }
+#slot-dialog img { width: 100%; height: auto; max-height: 12rem; margin-block: .75rem; object-fit: contain; }
+#slot-dialog p { margin-block: .5rem; }
+#slot-dialog ul { padding-left: 1.3rem; }
+@media (max-width: 31rem) { #slot-list { grid-template-columns: 1fr; } .slot-button { display: grid; align-items: center; grid-template-columns: 31% 1fr; } .slot-button img { height: 100%; border: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.arena { position: relative; }
