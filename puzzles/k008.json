@@ -1,0 +1,14 @@
+{
+  "id": "k008",
+  "title": "Borrowed Doorway",
+  "author_note": "The keeper starts in a destination bay. Its crate has to borrow the doorway before it can come home.",
+  "rows": [
+    "#######",
+    "#   #.#",
+    "#   $ #",
+    "# ### #",
+    "#$    #",
+    "#+#   #",
+    "#######"
+  ]
+}
