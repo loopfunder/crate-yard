@@ -1,0 +1,14 @@
+{
+  "id": "k005",
+  "title": "Off the Mark",
+  "author_note": "Push the marked crate down out of the east chimney to break free, loop around the west pillar to fetch the second crate, then stack both home.",
+  "rows": [
+    "#######",
+    "###@ .#",
+    "# $ #*#",
+    "# #   #",
+    "#     #",
+    "####  #",
+    "#######"
+  ]
+}
