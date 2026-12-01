@@ -1,0 +1,21 @@
+City of Towers
+Copyright 2026 msanchezgrice and the contributors listed in the git history.
+
+The code in this repository (everything except the plot files) is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Each plot file under plots/ (plots/p001.json to plots/p120.json) is licensed
+under the Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+see LICENSE-PLOTS). It is a contribution published under that licence by the
+GitHub account that opened the pull request adding it; credit that account,
+as listed in plots/index.json, when you reuse a plot.
+
+This repository includes third-party software:
+
+three.js r187 (npm package "three" version 0.187.0)
+  Files: vendor/three/three.module.js, vendor/three/three.core.js,
+         vendor/three/addons/controls/OrbitControls.js
+  Source: https://registry.npmjs.org/three/-/three-0.187.0.tgz
+  npm integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==
+  Licence: MIT. Copyright (c) 2010-2026 three.js authors.
+  Full licence text: vendor/three/LICENSE

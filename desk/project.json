@@ -1,0 +1,34 @@
+{
+  "slug": "city-of-towers",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (plots)",
+  "slots": [
+    {
+      "pattern": "^plots/(?<item>p(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 32768,
+      "description": "One plot of the world, plots/p001.json to plots/p120.json. Format: docs/PLOT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "vendor/**",
+    "index.html",
+    "plots/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-PLOTS",
+    "NOTICE",
+    ".gitignore"
+  ]
+}
