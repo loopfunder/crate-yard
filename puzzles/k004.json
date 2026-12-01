@@ -1,0 +1,14 @@
+{
+  "id": "k004",
+  "title": "Long Way Round",
+  "author_note": "Made by a search over small rooms to test the check.",
+  "rows": [
+    "#######",
+    "## . .#",
+    "# $   #",
+    "##   @#",
+    "# $  ##",
+    "#    ##",
+    "#######"
+  ]
+}
