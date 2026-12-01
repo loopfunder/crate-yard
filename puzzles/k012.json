@@ -1,0 +1,14 @@
+{
+  "id": "k012",
+  "title": "Berth in Motion",
+  "author_note": "A loaded berth can get in your way. You may need to borrow the space it seems to have already filled.",
+  "rows": [
+    "#######",
+    "#  #  #",
+    "#     #",
+    "##  # #",
+    "#@* $.#",
+    "# #   #",
+    "#######"
+  ]
+}
