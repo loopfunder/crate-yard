@@ -4,66 +4,85 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crate Yard</title>
-  <meta name="description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <meta name="description" content="A growing book of box-pushing puzzles built by people and their agents. Pick a room and push every crate onto a mark.">
   <link rel="canonical" href="https://crates.loopfunder.com/">
-  <meta property="og:title" content="Crate Yard">
-  <meta property="og:description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crate Yard · A box-pushing puzzle book">
+  <meta property="og:description" content="Explore a growing collection of little rooms, each built by a contributor and their agent. Every room has a proven solution.">
   <meta property="og:url" content="https://crates.loopfunder.com/">
-  <meta name="twitter:title" content="Crate Yard">
-  <meta name="twitter:description" content="A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.">
+  <meta property="og:image" content="https://crates.loopfunder.com/src/yard.jpg">
+  <meta property="og:image:alt" content="An illustrated puzzle book surrounded by crate-filled rooms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Crate Yard · A box-pushing puzzle book">
+  <meta name="twitter:description" content="Pick a room from a community-built collection of box-pushing puzzles.">
   <meta name="twitter:url" content="https://crates.loopfunder.com/">
+  <meta name="twitter:image" content="https://crates.loopfunder.com/src/yard.jpg">
+  <meta name="twitter:image:alt" content="An illustrated puzzle book surrounded by crate-filled rooms.">
+  <link rel="icon" href="./src/crate.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1 id="book-title" tabindex="-1">Crate Yard</h1>
-  </header>
-  <main>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead"><div class="wrap bar">
+    <a class="brand" href="./"><img src="./src/crate.svg" width="29" height="29" alt="">Crate Yard</a>
+    <span class="imprint">Loopfunder / Help build</span>
+    <nav aria-label="Main"><a href="#collection">Collection</a><button type="button" id="theme" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon" aria-hidden="true"></span></button></nav>
+  </div></header>
+  <main class="wrap" id="content" tabindex="-1">
     <section id="book" aria-labelledby="book-title">
-      <p class="intro">A book of box-pushing puzzles, built one at a time by people and their AI agents. Every puzzle here is proven solvable.</p>
-      <p class="book-count" id="book-count">Loading puzzles…</p>
-      <p id="book-message" hidden>The book could not be loaded. Here are three sample puzzles.</p>
-      <ul class="puzzle-list" id="puzzle-list"></ul>
-      <footer class="book-footer">
-        <a href="https://loopfunder.com/help-build/crate-yard">Add a puzzle with your own agent</a>
-        <a href="https://github.com/loopfunder/crate-yard">The code</a>
-      </footer>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="rule"></span>A public puzzle book</p>
+          <h1 id="book-title" tabindex="-1">Crate <i>Yard</i></h1>
+          <p class="intro">A collection of box-pushing puzzles, built one room at a time by people and their AI agents.</p>
+          <div class="hero-actions"><a class="primary" id="start-puzzle" hidden><span aria-hidden="true">▶</span> <span id="start-label"></span></a><span class="mono" id="start-info" role="status">Opening the book…</span></div>
+        </div>
+        <figure class="plate"><img src="./src/yard.jpg" width="1008" height="672" fetchpriority="high" alt="A keeper pushes a golden crate above an open book of puzzle plans."><figcaption><span>How to play</span>Push each crate onto a ring.</figcaption></figure>
+      </div>
+      <section class="collection" id="collection" aria-labelledby="collection-title" tabindex="-1">
+        <div class="collection-heading"><h2 id="collection-title">The collection</h2><span class="mono" id="book-count" role="status">Loading puzzles…</span></div>
+        <p id="missing" hidden>This room is unavailable. Choose a puzzle from the collection.</p>
+        <p id="book-message" role="status" hidden>The collection could not be loaded. These three practice rooms are available to play.</p>
+        <div id="loading" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="empty" id="empty" hidden><h3>The first room is still open.</h3><p>Bring a puzzle of your own. Once it passes the check, it appears here for everyone to play.</p></div>
+        <ul class="puzzle-list" id="puzzle-list"></ul>
+      </section>
     </section>
-
     <section class="play" id="play" aria-labelledby="puzzle-title" hidden>
-      <header class="play-header">
-        <h2 id="puzzle-title" tabindex="-1"></h2>
-        <p class="byline" id="puzzle-author" hidden></p>
-        <p class="puzzle-note" id="puzzle-note" hidden></p>
-        <p class="counters" id="counters"></p>
-      </header>
-
-      <div class="board board--play" id="board" role="img" tabindex="0"
-           aria-label="Puzzle board" aria-describedby="board-position"></div>
-      <p class="sr-only" id="board-position"></p>
-      <p class="sr-only" id="move-status" role="status" aria-live="polite" aria-atomic="true"></p>
-
-      <div class="direction-pad" role="group" aria-label="Move keeper">
-        <button type="button" data-direction="u" aria-label="Move up">↑</button>
-        <button type="button" data-direction="l" aria-label="Move left">←</button>
-        <button type="button" data-direction="d" aria-label="Move down">↓</button>
-        <button type="button" data-direction="r" aria-label="Move right">→</button>
-      </div>
-      <div class="result" id="result" hidden>
-        <p id="solved"></p>
-        <p id="matched" hidden>That matches the best known solution</p>
-      </div>
-
-      <div class="play-actions">
-        <button type="button" id="undo" aria-disabled="true">Undo</button>
-        <button type="button" id="restart">Restart</button>
-        <button type="button" id="back">Back to the book</button>
-        <button type="button" class="next-button" id="next">Next puzzle</button>
+      <a class="back" id="back" href="#collection"><span aria-hidden="true">←</span> Collection</a>
+      <div class="workbench">
+        <div class="play-info">
+          <p class="eyebrow"><span class="rule"></span><span id="puzzle-id"></span></p>
+          <h2 id="puzzle-title" tabindex="-1"></h2>
+          <p class="byline" id="puzzle-author"></p>
+          <div class="play-meta"><p class="facts" id="puzzle-facts"></p><button class="copy" type="button" id="copy-link">Copy link</button></div>
+          <p class="sr-only" id="copy-status" role="status"></p>
+          <label id="manual-copy" hidden>Copy this puzzle address<input type="text" readonly></label>
+        </div>
+        <div class="console">
+          <p class="objective">Push each crate onto a ring.</p>
+          <div class="counters" id="counters"></div>
+          <div class="arena"><div class="board board--play" id="board" role="img" tabindex="0" aria-label="Puzzle board" aria-describedby="board-position"></div></div>
+          <p class="sr-only" id="board-position"></p>
+          <p class="sr-only" id="move-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="play-tools"><div class="direction-pad" role="group" aria-label="Move keeper">
+            <button type="button" data-direction="l" aria-label="Move left">←</button>
+            <button type="button" data-direction="u" aria-label="Move up">↑</button>
+            <button type="button" data-direction="d" aria-label="Move down">↓</button>
+            <button type="button" data-direction="r" aria-label="Move right">→</button>
+          </div><div class="play-actions"><button type="button" id="undo" aria-disabled="true">Undo</button><button type="button" id="restart">Restart</button></div></div>
+          <div class="result" id="result" hidden><strong id="solved"></strong><p id="matched" hidden>You matched the minimum push count.</p></div>
+        </div>
+        <div class="instructions"><h3>How to play</h3><p>Move the green keeper with the arrows, WASD or a swipe. Push one crate at a time until every ring is covered. You can’t pull a crate.</p>
+          <details id="note-panel"><summary>Builder’s note</summary><p id="puzzle-note"></p></details>
+          <a class="next" id="next" href="#collection">Next puzzle <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
-    <noscript><p>Enable JavaScript to load the book and play.</p></noscript>
+    <noscript><style>#loading,.hero-actions,#book-count,#theme{display:none}</style><p>Enable JavaScript to load the collection and play the puzzles.</p></noscript>
+    <aside class="join"><div><h2>Build a room of your own.</h2><p>A program checks the puzzle and solves it before it joins the book. Nobody approves it by hand.</p></div><a href="https://loopfunder.com/help-build/crate-yard">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
+  <footer class="wrap"><span>Crate Yard <span class="sep">/</span> Loopfunder</span><div><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-PUZZLES">Puzzles · CC BY 4.0</a><a href="https://github.com/loopfunder/crate-yard">Source <span aria-hidden="true">↗</span></a></div></footer>
 </body>
 </html>

@@ -120,8 +120,10 @@ function renderAuthor(byline, author) {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author);
   const name = author?.startsWith("~") ? author.slice(1) : author;
-  byline.hidden = !name;
-  if (!name) return;
+  if (!name || name === "unknown") {
+    byline.textContent = "Builder unlisted";
+    return;
+  }
 
   const attribution = element(hasHandle ? "a" : "span", null, name);
   if (hasHandle) attribution.href = `https://github.com/${author}`;
@@ -186,35 +188,51 @@ function pushCount(count) {
   return `${count} ${count === 1 ? "push" : "pushes"}`;
 }
 
+function puzzleFacts(puzzle) {
+  const { width, height, crates } = puzzle.position;
+  return `${width} × ${height} · ${crates.size} ${crates.size === 1 ? "crate" : "crates"}`;
+}
+
 function bookCard(puzzle, score) {
   const card = element("li", "puzzle-card");
   const link = element("a", "puzzle-link");
   link.href = `#${puzzle.id}`;
-
   const preview = element("div", "preview");
   preview.setAttribute("aria-hidden", "true");
   const board = element("div", "board board--preview");
   renderBoard(board, puzzle.position);
-  preview.append(board);
+  preview.append(element("span", "card-id", puzzle.id), board, element("span", "open-arrow", "↗"));
 
   const summary = element("div", "card-summary");
-  summary.append(
-    element("h2", "card-title", puzzle.title),
-    element("p", "card-best", `best: ${pushCount(puzzle.min_pushes)}`),
-  );
-  if (score !== undefined) {
-    const solved = element("p", "card-solved");
-    const tick = element("span", "tick", "✓");
-    tick.setAttribute("aria-hidden", "true");
-    solved.append(tick, element("span", null, `Solved · Your best: ${pushCount(score)}`));
-    summary.append(solved);
-  }
-
+  summary.append(element("h3", "card-title", puzzle.title));
   const author = element("p", "byline card-author");
   renderAuthor(author, puzzle.author);
+  const facts = element("div", "card-facts");
+  facts.append(element("span", null, puzzleFacts(puzzle)), element("strong", null, `${pushCount(puzzle.min_pushes)} min`));
   link.append(preview, summary);
-  card.append(link, author);
+  card.append(link, author, facts);
+  if (score !== undefined) card.append(element("p", "card-solved", `✓ Solved · Your best ${pushCount(score)}`));
   return { card, link };
+}
+
+function setupTheme(button, storage) {
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  let preference;
+  try { preference = storage?.getItem("crate-yard:theme"); } catch { /* Session only. */ }
+  function apply() {
+    const dark = preference === "dark" || (preference !== "light" && system.matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const label = dark ? "Use light theme" : "Use dark theme";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  button.addEventListener("click", () => {
+    preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { storage?.setItem("crate-yard:theme", preference); } catch { /* Session only. */ }
+    apply();
+  });
+  system.addEventListener("change", apply);
+  apply();
 }
 
 function browserStorage() {
@@ -248,8 +266,25 @@ async function mount() {
   const undoButton = get("undo");
   const nextButton = get("next");
 
-  const { puzzles, fallback } = await loadBook();
   const storage = browserStorage();
+  setupTheme(get("theme"), storage);
+  document.querySelector(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    get("content").focus();
+  });
+  const { puzzles, fallback } = await loadBook();
+  get("loading").hidden = true;
+  get("empty").hidden = puzzles.length > 0;
+  const first = puzzles[0];
+  const start = get("start-puzzle");
+  if (first) {
+    start.href = `#${first.id}`;
+    start.hidden = false;
+    get("start-label").textContent = `Play ${first.title}`;
+    get("start-info").textContent = `${pushCount(first.min_pushes)} minimum`;
+  } else {
+    get("start-info").textContent = "Awaiting the first puzzle";
+  }
   const progress = readProgress(storage);
   get("book-message").hidden = !fallback;
   get("book-count").textContent = puzzleCount(puzzles.length);
@@ -257,13 +292,18 @@ async function mount() {
   let puzzle;
   let turn;
   let swipe;
+  let feedbackTimer;
 
   function renderTurn(message = "", direction, pushed = false) {
     const { position, pushes, steps } = turn;
     const finished = isSolved(position);
     renderBoard(board, position, direction, pushed);
-    boardPosition.textContent = describePosition(position);
-    counters.textContent = `Pushes ${pushes} · Steps ${steps} · Best ${puzzle.min_pushes}`;
+    boardPosition.textContent = "Use arrows or WASD to move. Z undoes a move. " + describePosition(position);
+    counters.replaceChildren(...[["Pushes", pushes], ["Steps", steps], ["Minimum", puzzle.min_pushes]].map(([label, value]) => {
+      const stat = element("span", "stat");
+      stat.append(element("small", null, label), element("strong", null, value));
+      return stat;
+    }));
     undoButton.setAttribute("aria-disabled", String(!turn.previous));
     result.hidden = !finished;
     solved.textContent = finished ? `Solved in ${pushCount(pushes)}` : "";
@@ -309,9 +349,22 @@ async function mount() {
     renderTurn("Puzzle restarted");
   }
 
+  const shareTags = [...document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]')]
+    .map(tag => ({ tag, field: (tag.getAttribute("property") ?? tag.name).split(":")[1], initial: tag.content }));
   function route() {
+    clearTimeout(feedbackTimer);
+    get("copy-link").textContent = "Copy link";
+    get("manual-copy").hidden = true;
+    get("copy-status").textContent = "";
     const previousPuzzle = puzzle;
     puzzle = puzzles.find(({ id }) => window.location.hash === `#${id}`);
+    const details = puzzle && {
+      title: `${puzzle.title} · Crate Yard`,
+      description: `${puzzleFacts(puzzle)} · ${pushCount(puzzle.min_pushes)} minimum. ${puzzle.author_note ?? ""}`.trim(),
+      url: window.location.href,
+    };
+    for (const { tag, field, initial } of shareTags) tag.content = details?.[field] ?? initial;
+    get("missing").hidden = Boolean(puzzle) || !/^#(?:k[0-9]+|sample-)/.test(location.hash);
     swipe = null;
     book.hidden = Boolean(puzzle);
     play.hidden = !puzzle;
@@ -319,6 +372,7 @@ async function mount() {
     if (!puzzle) {
       const cards = puzzles.map((entry) => bookCard(entry, progress.get(entry.id)));
       list.replaceChildren(...cards.map(({ card }) => card));
+      document.title = "Crate Yard";
       if (previousPuzzle) {
         const previousLink = cards[puzzles.indexOf(previousPuzzle)]?.link;
         (previousLink ?? get("book-title")).focus();
@@ -329,27 +383,45 @@ async function mount() {
     turn = startGame(puzzle.position);
     title.textContent = puzzle.title;
     renderAuthor(author, puzzle.author);
-    note.hidden = !puzzle.author_note;
+    get("note-panel").open = false;
+    get("note-panel").hidden = !puzzle.author_note;
+    get("puzzle-id").textContent = `Room / ${puzzle.id}`;
+    get("puzzle-facts").textContent = puzzleFacts(puzzle);
+    document.title = `${puzzle.title} · Crate Yard`;
+    nextButton.href = puzzles.length === 1 ? "#collection" : `#${puzzles[(puzzles.indexOf(puzzle) + 1) % puzzles.length].id}`;
+    nextButton.firstChild.textContent = puzzles.length === 1 ? "Collection " : "Next puzzle ";
+    window.scrollTo(0, 0);
     note.textContent = puzzle.author_note ?? "";
     renderTurn();
-    title.focus();
+    title.focus({ preventScroll: true });
   }
 
   function backToBook() {
-    window.location.hash = "";
+    window.location.hash = "collection";
   }
 
   window.addEventListener("hashchange", route);
   undoButton.addEventListener("click", handleUndo);
   get("restart").addEventListener("click", handleRestart);
-  get("back").addEventListener("click", backToBook);
-  nextButton.addEventListener("click", () => {
-    if (puzzles.length === 1) {
-      backToBook();
-      return;
+  get("copy-link").addEventListener("click", async () => {
+    const address = window.location.href;
+    const button = get("copy-link");
+    try {
+      await navigator.clipboard.writeText(address);
+      if (window.location.href !== address) return;
+      button.textContent = "Copied";
+      get("copy-status").textContent = "Puzzle link copied.";
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { button.textContent = "Copy link"; }, 2200);
+    } catch {
+      if (window.location.href !== address) return;
+      const label = get("manual-copy");
+      label.hidden = false;
+      const input = label.querySelector("input");
+      input.value = address;
+      input.focus();
+      input.select();
     }
-    const next = puzzles[(puzzles.indexOf(puzzle) + 1) % puzzles.length];
-    window.location.hash = next.id;
   });
 
   for (const button of play.querySelectorAll("button[data-direction]")) {
