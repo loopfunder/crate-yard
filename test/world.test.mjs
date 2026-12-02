@@ -9,7 +9,7 @@ test('a failed publication refresh keeps the last playable collection and open s
 });
 
 import { readFileSync } from 'node:fs';
-import { Yard, markerLabel, deskUrl, makeReplay, watchYard } from '../src/world.js';
+import { Yard, markerLabel, deskUrl, makeReplay, watchYard, countLine } from '../src/world.js';
 import { connectPresence, presencePeers } from '../src/presence.js';
 
 const fixture = name => JSON.parse(readFileSync(new URL('./fixtures/yard-'+name+'.json',import.meta.url)));
@@ -55,23 +55,33 @@ test('lease snapshots mark claimed and checking slots and terminal events reconc
   yard.publish(book([replacement])); assert.deepEqual(yard.puzzles,[replacement]);
 });
 
-test('replay sorts the repeated slot by installation, includes undated seeds and returns the exact live order', () => {
+test('replay leaves removed pieces out, shows the refill as a normal arrival, includes undated seeds and returns the exact live order', () => {
   const seed = {id:'k001',title:'Seed'}, puzzles = [room,seed];
   const items = history.items.filter(r => r.item_id === room.id).reverse();
   const plan = makeReplay(puzzles,{...history,items});
+  assert.equal(plan.events.length,2);
+  assert.ok(plan.events.every(e => !e.remove && e.row.handle !== '~pilot-builder'));
   assert.deepEqual(plan.frame(0),[]);
   assert.deepEqual(plan.frame(1),[seed]);
-  assert.equal(plan.frame(2)[1].historical,true);
-  assert.equal(plan.frame(2)[1].author,'~pilot-builder');
-  assert.deepEqual(plan.frame(3),[seed]);
-  assert.strictEqual(plan.frame(4),puzzles);
-  assert.equal(plan.duration,1000);
+  assert.strictEqual(plan.frame(2),puzzles);
+  assert.equal(plan.duration,500);
   const partial = makeReplay(puzzles,{...history,items:[items[1]],truncated:true});
+  assert.equal(partial.events.length,2);
   assert.equal(partial.events.at(-1).id,room.id);
   assert.strictEqual(partial.frame(partial.events.length),puzzles);
   const offline = makeReplay(puzzles,null);
   assert.equal(offline.events.length,2);
   assert.deepEqual(offline.frame(2),puzzles);
+});
+
+test('one count line separates founding rooms from contributors and takes open and ticket numbers only from the desk', () => {
+  const built = ['k001','k002','k003','k004','k019'].map(id => ({id}));
+  const items = new Map([['k004','merged'],['k019','merged'],['k020','merged'],['k011','open'],['k013','open'],['k014','taken']]
+    .map(([item_id,state]) => [item_id,{item_id,state}]));
+  assert.equal(countLine(built,items),'6 puzzles built: 3 founding, 3 by contributors · 2 open of 6 tickets');
+  assert.equal(countLine(built,null),'5 puzzles built: 3 founding, 2 by contributors');
+  assert.doesNotMatch(countLine(built,null),/open|ticket/);
+  assert.equal(countLine([{id:'k001'}],new Map()),'1 puzzle built: 1 founding, 0 by contributors · 0 open of 0 tickets');
 });
 
 test('desk backoff keeps polling the publication and a paused read cannot mutate the yard', async () => {

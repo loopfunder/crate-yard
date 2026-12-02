@@ -17,7 +17,7 @@ export function replayControls(getRooms, draw, modeChanged, reduced) {
     draw(rooms,step === plan.events.length,plan.events[step-1]);
     const e = plan.events[step-1];
     const date = e?.at ? new Date(e.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC' : 'Date unrecorded';
-    const line = e ? [e.id,e.remove ? 'Removed' : placed(e.row.handle),date].join(' · ') : 'Before the first room';
+    const line = e ? [e.id,placed(e.row.handle),date].join(' · ') : 'Before the first room';
     byId('replay-caption').textContent = line;
     const count = rooms.length+' '+(rooms.length === 1 ? 'room' : 'rooms');
     byId('replay-count').textContent = count;

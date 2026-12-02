@@ -58,6 +58,17 @@ h1 i { color: var(--green); }
 .mono { color: var(--sub); font-size: .75rem; }
 .plate { position: relative; background: #f6e6ce; border: 1px solid light-dark(#9d9d89,#6d7569); border-radius: 5px; overflow: hidden; }
 .plate img { display: block; width: 100%; height: auto; aspect-ratio: 1.86; object-fit: cover; object-position: center 43%; }
+.lead-plate { background: var(--surface); }
+.lead-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem,1.4vw,1.1rem); align-items: start; padding: clamp(.8rem,1.8vw,1.4rem); }
+.lead-room { display: flex; flex-direction: column; gap: .5rem; text-decoration: none; color: var(--ink); min-width: 0; }
+.lead-room .board { width: 100%; }
+.lead-room img { display: block; width: 100%; height: auto; }
+.lead-title { font-size: .72rem; line-height: 1.35; color: var(--sub); overflow-wrap: anywhere; }
+.lead-title small { display: block; font-size: inherit; }
+figcaption span { white-space: nowrap; }
+.lead-plate figcaption { flex-wrap: wrap; gap: .2rem .8rem; line-height: 1.5; }
+.lead-room:hover .lead-title { color: var(--ink); text-decoration: underline; }
+figcaption em { font-style: normal; }
 figcaption { display: flex; gap: .8rem; align-items: center; padding: .43rem .85rem; border-top: 1px solid var(--line); background: var(--surface); color: var(--sub); font-size: .66rem; }
 figcaption span { color: var(--ink); text-transform: uppercase; letter-spacing: .08em; }
 .collection { border-top: 2px solid var(--ink); padding-top: 1.4rem; }
@@ -156,6 +167,8 @@ footer a { text-decoration: none; }
 @media (max-width: 47rem) {
   .hero { grid-template-columns: 1fr; gap: 1.45rem; }
   .plate img { aspect-ratio: 2.4; }
+  .lead-strip { padding: .7rem; gap: .5rem; }
+  .collection-heading { flex-wrap: wrap; }
   .puzzle-list, #loading { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
   .workbench { display: flex; flex-direction: column; gap: 1.2rem; }
   .console { width: 100%; }

@@ -1,4 +1,4 @@
-import { Yard, watchYard, markerLabel, placed, handle, validId } from './world.js';
+import { Yard, watchYard, markerLabel, placed, handle, validId, countLine } from './world.js';
 import { mountScoreboard } from './scoreboard.js';
 import { connectPresence } from './presence.js';
 import { replayControls } from './replay.js';
@@ -78,9 +78,10 @@ function happenings(yard) {
   }
   for (const [id,e] of yard.latest) {
     if (!built.has(id) && yard.live.has(id)) continue;
+    if (e.kind === 'removed') continue; // removals stay out of the public feed
     let label;
     if (e.kind === 'accepted') label = built.has(id) ? placed(handle(e.handle) || built.get(id).author) : markerLabel({state:'accepted'});
-    else label = {removed:'Removed',rejected:'Submission declined',released:'Claim released'}[e.kind];
+    else label = {rejected:'Submission declined',released:'Claim released'}[e.kind];
     recent.push({id,title:built.get(id)?.title || open.get(id)?.title || e.title || id,label,at:e.at});
   }
   for (const p of built.values()) if (!yard.latest.has(p.id) && validId(p.id)) {
@@ -90,7 +91,7 @@ function happenings(yard) {
   return [...live,...recent.slice(0,5)];
 }
 
-export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,onWorldChange}) {
+export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,onWorldChange,drawLead}) {
   const yard = new Yard(book);
   const drawScoreboard = mountScoreboard(get('scoreboard'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -203,7 +204,8 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
     get('empty').hidden = replaying || puzzles.length > 0;
     get('book-message').hidden = !yard.book.fallback;
     get('loading').hidden = true;
-    setText(get('book-count'),shown.length+' '+(shown.length === 1 ? 'puzzle' : 'puzzles'));
+    setText(get('book-count'),frame ? shown.length+' '+(shown.length === 1 ? 'puzzle' : 'puzzles') : countLine(puzzles,yard.boardItems));
+    if (!replaying) drawLead?.(puzzles);
     const first = puzzles.find(p => p.tier === 'showcase') ?? puzzles[0];
     get('start-puzzle').hidden = !first;
     if (first) {
@@ -213,7 +215,7 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
     setText(get('start-info'),first ? first.min_pushes+' minimum '+(first.min_pushes === 1 ? 'push' : 'pushes') : 'Awaiting the first puzzle');
     const statuses = new Map(slots.map(slot => [slot.id,yard.commission(slot.id)]));
     if (!yard.boardItems) {
-      setText(get('slot-count'),'Desk status unavailable · '+slots.length+' commissions');
+      setText(get('slot-count'),'Desk status unavailable');
     } else {
       const tally = new Map();
       for (const {state} of statuses.values()) {

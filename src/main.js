@@ -297,7 +297,27 @@ async function mount() {
   });
   const published = await loadBook();
   const progress = readProgress(storage);
-  const collection = mountCollection({book:published,loadBook,bookCard,renderAuthor,progress,onWorldChange() {
+  const leadStrip = get("lead-strip");
+  let leadKey = "";
+  // The hero shows real built rooms, drawn by the same renderer as the play board: the three hardest.
+  function drawLead(puzzles) {
+    const lead = [...puzzles].sort((a, b) => b.min_pushes - a.min_pushes || a.id.localeCompare(b.id)).slice(0, 3);
+    const key = lead.map((p) => p.id + p.title).join("|");
+    if (!lead.length || key === leadKey) return;
+    leadKey = key;
+    leadStrip.replaceChildren(...lead.map((puzzle) => {
+      const link = element("a", "lead-room");
+      link.href = `#${puzzle.id}`;
+      const board = element("div", "board board--preview");
+      board.setAttribute("aria-hidden", "true");
+      renderBoard(board, puzzle.position);
+      const label = element("span", "lead-title", puzzle.title);
+      label.append(element("small", null, `${pushCount(puzzle.min_pushes)} minimum`));
+      link.append(board, label);
+      return link;
+    }));
+  }
+  const collection = mountCollection({book:published,loadBook,bookCard,renderAuthor,progress,drawLead,onWorldChange() {
     if ((puzzle && !collection.puzzles.some(p => p.id === puzzle.id)) ||
         (!puzzle && collection.puzzles.some(p => '#'+p.id === location.hash))) route();
   }});

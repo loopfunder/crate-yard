@@ -130,6 +130,22 @@ export function markerLabel(row) {
   return 'Being checked'+(by ? ' · '+by : '');
 }
 
+// One honest count line: founding rooms are built puzzles that are not desk tickets; the contributors'
+// built number and the open/ticket numbers come only from the desk's board read.
+export function countLine(puzzles, items) {
+  const word = n => n === 1 ? 'puzzle' : 'puzzles';
+  if (!(items instanceof Map)) {
+    const founding = puzzles.filter(p => !commissionId(p.id)).length;
+    return puzzles.length+' '+word(puzzles.length)+' built: '+founding+' founding, '+(puzzles.length-founding)+' by contributors';
+  }
+  const rows = [...items.values()];
+  const founding = puzzles.filter(p => !items.has(p.id)).length;
+  const merged = rows.filter(r => r.state === 'merged').length;
+  const open = rows.filter(r => r.state === 'open').length;
+  const built = founding+merged;
+  return built+' '+word(built)+' built: '+founding+' founding, '+merged+' by contributors · '+open+' open of '+rows.length+' tickets';
+}
+
 export function placed(by) { return handle(by) ? 'Placed by '+handle(by) : 'Placed · builder unlisted'; }
 
 export function deskUrl(action,cursor) {
@@ -204,12 +220,10 @@ export function makeReplay(puzzles,timeline) {
   for (const row of rows) {
     if (!validId(row?.item_id) || !dated(row.accepted_at)) continue;
     const id = row.item_id;
-    const retired = dated(row.removed_at);
-    events.push({id,row,at:row.accepted_at,time:Date.parse(row.accepted_at),historical:retired || !current.has(id)});
-    if (retired) {
-      former.add(id);
-      events.push({id,row,at:row.removed_at,time:Date.parse(row.removed_at),remove:true});
-    } else covered.add(id);
+    // A removed piece never appears in the public replay; a refill arrives as a normal placement.
+    if (dated(row.removed_at)) { former.add(id); continue; }
+    events.push({id,row,at:row.accepted_at,time:Date.parse(row.accepted_at),historical:!current.has(id)});
+    covered.add(id);
   }
   for (const p of puzzles) if (!covered.has(p.id)) {
     events.push({id:p.id,row:{title:p.title,handle:p.author},time:former.has(p.id) ? Infinity : -Infinity});
