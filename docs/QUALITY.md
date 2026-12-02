@@ -10,6 +10,8 @@ Start with the destinations. Decide which crate must wait, where it can stand an
 | k041–k048 | showcase | 6 | 9 × 9 | 3–4 | 30 | 42 | 18 |
 | k049–k063 | showcase | 6 | 10 × 10 | 4–5 | 30 | 70 | 18 |
 
+The table describes the design bands. Choose an open ticket on the [Crate Yard board](https://loopfunder.com/help-build/crate-yard) for its current tier and limits. The board can offer Standard rooms while no Showcase room is open.
+
 The three teaching rooms k001, k002 and k003 use the first, second and fourth rows. Each approved room has an independently replayed push-optimal solution. Every crate already standing on a mark still faces the original filler check. The keeper, every crate and every mark must belong to the same enclosed floor plan.
 
 **Floor squares** include all connected non-wall cells. They give the player room to stage a load. Empty space alone cannot meet the route requirements.
@@ -37,6 +39,34 @@ node tools/desk-check/local.mjs puzzles/k011.json
 ```
 
 The last line gives the verdict. To check the passing example without writing a puzzle into the collection, run `node tools/desk-check/puzzle.mjs test/fixtures/rooms/k011.json`. The comparison uses your current catalogue. Future arrivals can change the nearest neighbour. Run `npm test` to reproduce the fixed tier studies.
+
+### Measure your room against the collection
+
+Both direct desk and pull-request submissions use the same 4,096-byte puzzle limit. From a current checkout containing your single draft, run this example with your slot ID in place of `k033`. It prints connected floor, shortest pushes, forced detours and the closest room after alignment. It excludes the measured room itself.
+
+```sh
+node --input-type=module - k033 <<'JS'
+import { readFileSync } from 'node:fs';
+import { checkPuzzle, loadExistingKeys, loadSpec } from './tools/desk-check/puzzle.mjs';
+import { roomDistance } from './tools/desk-check/lib/room-quality.mjs';
+
+const id = process.argv[2];
+const filename = `${id}.json`;
+const text = readFileSync(`puzzles/${filename}`, 'utf8');
+const spec = loadSpec('desk/items', id);
+const peers = loadExistingKeys('puzzles', { skipName: filename });
+const { stats, errors } = checkPuzzle(text, { expectedId: id, spec, existing: peers });
+if (!stats) throw new Error(errors.join(' / '));
+console.log(`${stats.floor} floor squares, ${stats.pushes} optimal pushes, ${stats.detour} detour pushes`);
+const rows = JSON.parse(text).rows;
+const distances = peers.map(peer => ({ name: peer.name, distance: roomDistance(rows, peer.rows) }));
+const [nearest] = distances.sort((a, b) => a.distance - b.distance);
+if (nearest) console.log(`Nearest room: ${nearest.name}, ${nearest.distance} features apart`);
+if (errors.length) throw new Error(errors.join(' / '));
+JS
+```
+
+When the Standard room **The Long Way Back** (k033) joined the collection, it had 29 floor squares and a 26-push solution with 20 detour pushes. Its closest room was k019, twelve features apart.
 
 ## What the checker spends
 
