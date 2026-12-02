@@ -1,0 +1,15 @@
+{
+  "id": "k120",
+  "title": "Hold the Apron",
+  "author_note": "Three freight loads share the weighbridge. Use the apron to change the queue before sending the last load to its mark.",
+  "rows": [
+    "########",
+    "#      #",
+    "#      #",
+    "# ###  #",
+    "#.#@ $ #",
+    "#.#$$  #",
+    "#     .#",
+    "########"
+  ]
+}
