@@ -1,0 +1,14 @@
+{
+  "id": "k006",
+  "title": "North Corner Packing",
+  "author_note": "Pack the inside corner first while keeping its northern approach open for the second load.",
+  "rows": [
+    "#######",
+    "# #@#.#",
+    "# #$  #",
+    "#   #.#",
+    "#   $ #",
+    "#  #  #",
+    "#######"
+  ]
+}
