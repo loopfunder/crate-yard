@@ -69,6 +69,18 @@ for (const width of [375,1440]) {
       return false;
     });
     await page.goto(origin);
+    const contribute = page.getByRole('navigation', {name:'Main'}).getByRole('link', {name:'Add a room'});
+    assert.equal(await contribute.count(), 1, 'main navigation offers a direct contribution link');
+    assert.equal(await contribute.getAttribute('href'), 'https://loopfunder.com/help-build/crate-yard');
+    const collection = page.getByRole('navigation', {name:'Main'}).getByRole('link', {name:'Collection'});
+    assert.equal(await collection.evaluate(link => {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      return range.getClientRects().length;
+    }), 1, 'navigation words stay on a single line');
+    const button = await contribute.boundingBox();
+    assert.ok(button && button.y >= 0 && button.y + button.height <= 900 && button.x + button.width <= width);
+
     await page.locator('#slot-list li').first().waitFor();
     assert.equal(await page.locator('#slot-list > li').count(),source.open.length);
     const panel = page.locator('#scoreboard');
@@ -294,7 +306,8 @@ for (const width of [375,1440]) {
     await page.locator('#replay-link').click();
     await page.locator('#replay-panel[data-ready=true]').waitFor();
     assert.match(await page.locator('#history-note').innerText(),/Dates are unavailable/);
-    await page.clock.runFor(4000);
+    // At normal speed each undated room takes 250 ms. Allow the first and final paint.
+    await page.clock.runFor(Math.min(40000, source.puzzles.length * 250) + 100);
     assert.deepEqual(await roomIds(),source.puzzles.map(p=>p.id));
     assert.equal(await page.locator('#replay-play').innerText(),'Play again');
     await page.locator('#back-live').click();

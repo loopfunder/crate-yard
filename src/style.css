@@ -164,9 +164,11 @@ footer a { text-decoration: none; }
   .join { gap: .8rem; }
 }
 @media (max-width: 31rem) {
-  .bar { min-height: 3.35rem; gap: .5rem; }
+  .bar { min-height: 3.35rem; gap: .25rem .5rem; flex-wrap: wrap; }
+  .brand, nav a { white-space: nowrap; }
+  .brand { gap: .4rem; font-size: 1.1rem; }
   .imprint { display: none; }
-  nav { gap: .6rem; }
+  nav { flex-shrink: 0; gap: .35rem; }
   .hero { padding: 1.5rem 0; gap: 1.15rem; }
   h1 { margin: .35rem 0 .5rem; }
   .intro { font-size: 1rem; }
