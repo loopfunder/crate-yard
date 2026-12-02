@@ -22,7 +22,9 @@ The three teaching rooms k001, k002 and k003 use the first, second and fourth ro
 
 ## Worked routes
 
-| Tier | Passing study | Rejected study |
+These published plans are teaching examples. Shunting Well, Transfer Landing, Lower Marshalling Hall, Upper Crossing, Open Return and the 57-push solver benchmark are reserved across every commission. Their floor, crates and marks identify them even after changing the slot, title, keeper, orientation or outer wall padding.
+
+| Tier | Route that meets the tier measurements | Route below the tier minimum |
 |---|---|---|
 | Starter | [Shunting Well](../test/fixtures/rooms/k011.json) has 22 floor squares. Getting the two loads into adjacent bays takes 13 pushes, 6 above direct cost. | [Short Siding](../test/fixtures/rooms/lazy-k011.json) solves in 8 pushes with only 2 extra. It needs 4 more total pushes and 2 more detour pushes. |
 | Standard | [Transfer Landing](../test/fixtures/rooms/k021.json) uses the open lower apron to pack three upper marks. It takes 24 pushes, including 10 extra. | [Short Transfer](../test/fixtures/rooms/lazy-k021.json) has a substantial 12-push detour, but its 21-push route falls 3 short. |
@@ -38,7 +40,7 @@ For a submission to k011, save your file at its one permitted path and run this 
 node tools/desk-check/local.mjs puzzles/k011.json
 ```
 
-The last line gives the verdict. To check the passing example without writing a puzzle into the collection, run `node tools/desk-check/puzzle.mjs test/fixtures/rooms/k011.json`. The comparison uses your current catalogue. Future arrivals can change the nearest neighbour. Run `npm test` to reproduce the fixed tier studies.
+The last line gives the verdict. To see the measurements and the teaching-layout rejection, run `node tools/desk-check/puzzle.mjs test/fixtures/rooms/k011.json`. The comparison uses your current catalogue. Future arrivals can change the nearest neighbour. Run `npm test` to reproduce the fixed tier studies.
 
 ### Measure your room against the collection
 
@@ -81,3 +83,13 @@ CI reads slot limits and comparison rooms from the trusted base checkout. The ca
 Open **Hardest rooms** above the collection to compare playable rooms. The scoreboard uses the catalogue’s `min_pushes`. The solver searches in order of push count and the registry replays the solution before publishing the room. Walking costs zero pushes. This measures the length of an optimal pushing route. A short room can still be hard for a person to figure out.
 
 Rooms appear in descending order of minimum pushes. Equal counts share a place, with room number deciding their display order. For example, two rooms tied for second are followed by fourth place. The room title opens the puzzle, and a recorded contributor handle links to their Crate Yard credit page. Current accepted placement credit takes precedence over the catalogue author. Withdrawn rooms, practice rooms and open commissions are excluded. Standings are hidden throughout replay.
+
+## Additional commissions
+
+The finite extension in `tools/commissions.json` covers k064 through k120. Each entry sets a handling problem, a minimum working area, a crate count and two difficulty thresholds. Its illustration shows yard equipment and the intended use of working space. Contributors choose the walls, starting positions and berths. The checker measures the room and replays a shortest-push solution. Several routes may share that push count.
+
+Run `node tools/make-items.mjs --count 2 --out-dir ./slot-output` to export the next two briefs and their SVGs. With only the historical 63 tickets installed, a count of 57 exports the whole extension. Install both files for each ticket, in order. The next count starts after that installed prefix, including tickets that have since filled. A positive count above remaining capacity fails before writing, including at k120.
+
+Repeating an export against the same inventory preserves matching output files and restores a missing output preview. A missing or conflicting installed extension preview needs attention before another export. For an occupied ticket the exporter recognizes both its original illustration and its published room plate. It leaves the installed files in place. An occupied, archived or seed-reserved ID without its ticket stops export and identifies the inconsistent slot.
+
+Accepting a room for an installed ticket changes the comparison set for future submissions. The exporter copies preauthored requirements. The ordinary checker compares each proposed room with the current catalogue, and a private feasibility result applies to the peers used for that check.

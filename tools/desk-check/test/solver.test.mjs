@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkPuzzle, loadSpec } from '../puzzle.mjs';
 import { parseLevel, solve, replay, canonicalKey } from '../lib/solver.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -544,20 +545,21 @@ test('replay agrees with solve on every puzzle in puzzles/', () => {
 
 // --- Performance test: 9x9 room with 4 crates, ~60 pushes, well under 20 seconds ---
 
+const benchmarkRows = [
+  '#########',
+  '##  #####',
+  '#@$ #####',
+  '# #  $  #',
+  '# $ ## ##',
+  '# .$.   #',
+  '#   #   #',
+  '# .##.###',
+  '#########',
+];
+
 test('performance: 9x9 room with 4 crates and ~60-push shortest solution solves well under 20s', () => {
   // 9x9 room with 4 crates whose true push-optimal solution is 57 pushes.
-  const rows = [
-    '#########',
-    '##  #####',
-    '#@$ #####',
-    '# #  $  #',
-    '# $ ## ##',
-    '# .$.   #',
-    '#   #   #',
-    '# .##.###',
-    '#########',
-  ];
-  const level = parseLevel(rows);
+  const level = parseLevel(benchmarkRows);
   const t0 = performance.now();
   const res = solve(level);
   const elapsedMs = performance.now() - t0;
@@ -565,4 +567,12 @@ test('performance: 9x9 room with 4 crates and ~60-push shortest solution solves 
   assert.equal(res.pushes, 57);
   assert.deepEqual(replay(level, res.solution), { solved: true, pushes: 57 });
   assert.ok(elapsedMs < 15000, `expected < 15s (well under 20s), took ${elapsedMs.toFixed(0)} ms`);
+});
+
+test('the published solver benchmark cannot earn a commission', () => {
+  const id = 'k042';
+  const spec = loadSpec(join(ROOT, 'desk/items'), id);
+  const text = JSON.stringify({ id, title: 'Performance study', rows: benchmarkRows });
+  const result = checkPuzzle(text, { expectedId: id, spec });
+  assert.match(result.errors.join(' '), /published teaching layout/);
 });

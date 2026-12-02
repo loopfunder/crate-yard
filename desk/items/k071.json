@@ -1,0 +1,37 @@
+{
+  "item_id": "k071",
+  "title": "Stairhead Transfer",
+  "brief": "Make a stepped wall break up a straight delivery. Give the keeper a place to change sides near the head of the steps. Work all 3 loads on at least 29 connected floor squares within 8 × 8. Require at least 25 pushes on a shortest route and at least 10 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. See docs/PUZZLE.md and docs/QUALITY.md. Add only puzzles/k071.json and title the pull request k071. Check with node tools/desk-check/local.mjs puzzles/k071.json.",
+  "acceptance": "Work all 3 loads on at least 29 connected floor squares within 8 × 8. Require at least 25 pushes on a shortest route and at least 10 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. Submit one room of at most 4,096 bytes. The local checker must return ACCEPTED.",
+  "slot_path": "puzzles/k071.json",
+  "check_kind": "auto",
+  "points": 3,
+  "depends_on": [],
+  "spec": {
+    "max_width": 8,
+    "max_height": 8,
+    "min_crates": 3,
+    "max_crates": 3,
+    "min_pushes": 25,
+    "quality": {
+      "min_floor": 29,
+      "min_detour": 10,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Make a stepped wall break up a straight delivery. Give the keeper a place to change sides near the head of the steps.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 25,
+      "model": "standard",
+      "why": "Three loads compete for standing space. Expect to revise the staging order after solving."
+    },
+    "preview": "thumbs/slot-k071.svg",
+    "needs": [
+      "Work all 3 loads on at least 29 connected floor squares within 8 × 8.",
+      "Require at least 25 pushes on a shortest route and at least 10 above direct hauling cost.",
+      "Keep at least 6 floor, load or mark differences from every catalogue room after alignment."
+    ]
+  }
+}

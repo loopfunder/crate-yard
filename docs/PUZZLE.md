@@ -78,7 +78,8 @@ No other characters. Row 0 is the top; column 0 is the left.
    puzzle is rejected: remove it, or make the solution need it out of the way.
 8. **Your own puzzle.** A puzzle that is the same as one already in `puzzles/` after turning or
    mirroring the grid (any of the eight symmetries), ignoring the title and note, is rejected as
-   a copy.
+   a copy. The [reserved teaching layouts](QUALITY.md#worked-routes) also cannot earn a ticket.
+   Their identity follows the floor, starting crates and marks across every slot.
 
 ## What the solver reports
 

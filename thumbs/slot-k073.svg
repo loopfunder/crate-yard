@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><title>Switch House Standoff</title>
+<desc>Holding space at the switch. Commission illustration.</desc>
+<rect width="160" height="120" rx="5" fill="#f7f1df"/>
+<g transform="translate(6 9)" stroke="#36564d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 64h67M22 60l7-13h13l7 13z" fill="#edc78a"/><path d="M35 49l20-32"/><circle cx="55" cy="17" r="5" fill="#db995f"/></g>
+<g transform="translate(116 54)"><circle r="24" fill="#36564d"/><path d="M-8 -9v18m7-18v18m8-18v18" fill="none" stroke="#f6d59c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M12 87h136" stroke="#a6afa0"/>
+<text x="12" y="106" font-family="sans-serif" font-size="12" fill="#29473e">Holding space</text>
+<text x="148" y="106" text-anchor="end" font-family="monospace" font-size="10" fill="#36564d">K073</text></svg>

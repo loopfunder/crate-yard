@@ -78,7 +78,8 @@ test('desk backoff keeps polling the publication and a paused read cannot mutate
   const yard = new Yard(book([]));
   let calls = 0, local = 0, time = 0, scheduled, cancelled = false;
   let resolvePending;
-  const watch = watchYard(yard,async () => { local++; return book([room]); },() => {},async () => {
+  const watch = watchYard(yard,async () => { local++; return book([room]); },() => {},async action => {
+    if (action === 'board') return deskBoard([]);
     calls++;
     if (calls === 1) throw Error('Desk unavailable');
     return new Promise(resolve => {resolvePending=resolve;});
@@ -118,7 +119,7 @@ test('a desk removal and reacceptance in the same refresh cannot hide the alread
   const [old,removed,replacement] = recorded.events.filter(e=>e.item_id===room.id);
   yard.activity({...recorded,cursor:'old',events:[old]});
   let respond;
-  const watch=watchYard(yard,async()=>book([room]),()=>{},async()=>new Promise(r=>{respond=r;}));
+  const watch=watchYard(yard,async()=>book([room]),()=>{},async action=>action === 'board' ? deskBoard([]) : new Promise(r=>{respond=r;}));
   watch(true);
   await new Promise(setImmediate);
   respond({...recorded,events:[removed,replacement]}); await new Promise(setImmediate);
@@ -148,4 +149,69 @@ test('hiding during a pending presence join stops the active publisher immediate
   await Promise.all([joining,closed]);
   assert.equal(stopped,1);
   assert.equal(updates.at(-1).count,null);
+});
+
+const commissionRow = (id, props = {}) => ({
+  item_id:id, state:'open', slot_path:'puzzles/'+id+'.json', live_agents:0, ...props,
+});
+const deskBoard = (items, state = 'open') => ({project:{slug:'crate-yard',state},items});
+
+test('only a permitted, available board row can open a published commission', () => {
+  const ids = ['k011','k021','k034','k042','k049','k064','k065','k066','k120'];
+  const yard = new Yard({...book([room]),open:ids.map(id=>({id}))});
+  const state = id => yard.commission(id).state;
+  assert.equal(state('k011'),'unknown');
+  const rows = [commissionRow('k011'),commissionRow('k021',{blocked:true}),
+    commissionRow('k042',{live_agents:1}),commissionRow('k049',{state:'merged'}),
+    commissionRow('k064',{slot_path:'puzzles/k011.json'}),commissionRow('k065',{state:'review'}),
+    commissionRow('k066',{state:'declined'}),commissionRow('k120'),commissionRow('k121'),
+    commissionRow(room.id)];
+  yard.board(deskBoard(rows));
+  assert.deepEqual(ids.map(state), ['open','blocked','pending','claimed','accepted','pending','review','closed','open']);
+  assert.notEqual(state('k121'),'open');
+  assert.notEqual(state(room.id),'open');
+  yard.activity({...recorded,events:[],live:[{item_id:'k011',state:'claimed',handle:'ada'}]});
+  assert.equal(markerLabel(yard.commission('k011')),'Claimed by ada');
+  yard.board(deskBoard(rows,'paused'));
+  assert.notEqual(state('k120'),'open');
+  for (const invalid of [{...deskBoard(rows),project:{slug:'other',state:'open'}},deskBoard([rows[0],rows[0]])]) {
+    assert.throws(()=>yard.board(invalid));
+    assert.equal(state('k120'),'unknown');
+  }
+});
+
+test('a failed board refresh and a paused watcher revoke earlier open status', async () => {
+  const source = {...book([]),open:[{id:'k011'}]};
+  const yard = new Yard(source);
+  let poll, time=0, fail=false;
+  const watch = watchYard(yard,async()=>source,()=>{},async action=>{
+    if (action === 'activity') return {...recorded,events:[],live:[]};
+    assert.equal(action,'board');
+    if (fail) throw Error('Desk offline');
+    return deskBoard([commissionRow('k011')]);
+  },fn=>{poll=fn;return 1;},()=>{},()=>time);
+  watch(true); await new Promise(setImmediate);
+  assert.equal(yard.commission('k011').state,'open');
+  fail=true; time+=15000; await poll();
+  assert.equal(yard.commission('k011').state,'unknown');
+  fail=false; time+=60000; await poll();
+  assert.equal(yard.commission('k011').state,'open');
+  watch(false);
+  assert.equal(yard.commission('k011').state,'unknown');
+});
+
+test('creator seeds stay outside commissions even if both the source and desk list them as open', async () => {
+  const json = path => JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
+  const {seedIds} = json('desk/kit.json');
+  const ids = Array.from({length:120},(_,i)=>'k'+String(i+1).padStart(3,'0'));
+  const example = json('desk/items/k011.json');
+  const open = ids.map(id=>({id,title:example.title,detail:{...example.detail,preview:'thumbs/slot-'+id+'.svg'}}));
+  const yard = new Yard({...book([]),open});
+  yard.board(deskBoard(ids.map(id=>commissionRow(id))));
+  const permitted = ids.filter(id=>!seedIds.includes(id));
+  assert.deepEqual(ids.filter(id=>yard.commission(id).state === 'open'),permitted);
+  const index = await loadBook(async()=>({ok:true,json:async()=>({puzzles:[],open})}));
+  assert.deepEqual(index.open.map(slot=>slot.id),permitted);
+  yard.board(deskBoard([commissionRow('k011',{state:'taken'})]));
+  assert.notEqual(yard.commission('k011').state,'open');
 });

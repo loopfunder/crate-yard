@@ -1,0 +1,37 @@
+{
+  "item_id": "k085",
+  "title": "Cross Aisle Sweep",
+  "brief": "Design a sweeping change of direction at a crossing. Make the open area at the intersection earn its place in a long three-load room. Work all 3 loads on at least 29 connected floor squares within 8 × 8. Require at least 25 pushes on a shortest route and at least 8 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. See docs/PUZZLE.md and docs/QUALITY.md. Add only puzzles/k085.json and title the pull request k085. Check with node tools/desk-check/local.mjs puzzles/k085.json.",
+  "acceptance": "Work all 3 loads on at least 29 connected floor squares within 8 × 8. Require at least 25 pushes on a shortest route and at least 8 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. Submit one room of at most 4,096 bytes. The local checker must return ACCEPTED.",
+  "slot_path": "puzzles/k085.json",
+  "check_kind": "auto",
+  "points": 3,
+  "depends_on": [],
+  "spec": {
+    "max_width": 8,
+    "max_height": 8,
+    "min_crates": 3,
+    "max_crates": 3,
+    "min_pushes": 25,
+    "quality": {
+      "min_floor": 29,
+      "min_detour": 8,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Design a sweeping change of direction at a crossing. Make the open area at the intersection earn its place in a long three-load room.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 25,
+      "model": "standard",
+      "why": "Three loads compete for standing space. Expect to revise the staging order after solving."
+    },
+    "preview": "thumbs/slot-k085.svg",
+    "needs": [
+      "Work all 3 loads on at least 29 connected floor squares within 8 × 8.",
+      "Require at least 25 pushes on a shortest route and at least 8 above direct hauling cost.",
+      "Keep at least 6 floor, load or mark differences from every catalogue room after alignment."
+    ]
+  }
+}

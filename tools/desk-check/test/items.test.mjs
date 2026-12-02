@@ -27,9 +27,9 @@ test('project.json is valid and protects the checker and generated puzzle index'
   }
 });
 
-test('there are all 63 item files (k001 to k063)', () => {
-  assert.equal(items.length, 63);
-  for (let n = 1; n <= 63; n++) {
+test('the catalogue contains all 63 historical files and a legal contiguous extension prefix', () => {
+  assert.ok(items.length >= 63 && items.length <= 120);
+  for (let n = 1; n <= items.length; n++) {
     const id = `k${String(n).padStart(3, '0')}`;
     assert.ok(items.some((i) => i.file === `${id}.json`), `missing ${id}.json`);
   }
@@ -67,8 +67,14 @@ for (const { file, item } of items) {
   });
 }
 
-test('every checked-in commission reproduces exactly and meets desk detail limits', () => {
-  assert.deepEqual(items.map(({ item }) => item), buildAllItems());
+test('every historical commission reproduces byte for byte and all installed rows meet desk detail limits', () => {
+  const historical = buildAllItems();
+  assert.equal(historical.length, 63);
+  assert.deepEqual(items.slice(0, 63).map(({ item }) => item), historical);
+  for (const item of historical) {
+    const file = join(itemsDir, item.item_id + '.json');
+    assert.deepEqual(readFileSync(file), Buffer.from(JSON.stringify(item, null, 2) + '\n'), file);
+  }
   for (const { item } of items) {
     const d = item.detail;
     assert.deepEqual(Object.keys(d).sort(), ['effort','needs','preview','summary','tier']);

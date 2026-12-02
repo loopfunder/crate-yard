@@ -38,23 +38,47 @@ test('the book loader carries the open commissions alongside the playable collec
 import { readFileSync } from 'node:fs';
 import { checkPuzzle, loadSpec } from '../tools/desk-check/puzzle.mjs';
 import { canonicalKey } from '../tools/desk-check/lib/solver.mjs';
-const cases = ['k011','k021','k042'];
+const studiedPushes = { k011:13, k021:24, k042:42, k049:70 };
 const textOf = path => readFileSync(new URL('../'+path, import.meta.url),'utf8');
 const references = ['k001','k002','k003'].map(id => {
   const { rows } = JSON.parse(textOf('puzzles/'+id+'.json'));
   return { name:id+'.json', rows, key:canonicalKey(parseLevel(rows)) };
 });
-for (const id of cases) {
+for (const [id, pushes] of Object.entries(studiedPushes)) {
   const spec = loadSpec(new URL('../desk/items/', import.meta.url).pathname,id);
-  for (const lazy of [false,true]) {
-    test(id + (lazy ? ' short route misses its tier' : ' witness earns its tier'), () => {
-      const text = textOf('test/fixtures/rooms/'+(lazy?'lazy-':'')+id+'.json');
-      const result = checkPuzzle(text,{expectedId:id,spec,existing:references});
-      assert.equal(result.ok,!lazy,result.errors.join(' | '));
-      if (lazy) assert.match(result.errors.join(' '), /shortest solution is .*requires at least/);
-    });
-  }
+  test(id + ' worked route demonstrates its tier but cannot earn a ticket', () => {
+    const text = textOf('test/fixtures/rooms/'+id+'.json');
+    const result = checkPuzzle(text,{expectedId:id,spec,existing:references});
+    assert.equal(result.stats?.pushes,pushes);
+    assert.deepEqual(result.errors, ['published teaching layout: design an original room']);
+    assert.equal(result.ok,false);
+  });
+  if (id === 'k049') continue;
+  test(id + ' short route misses its tier', () => {
+    const text = textOf('test/fixtures/rooms/lazy-'+id+'.json');
+    const result = checkPuzzle(text,{expectedId:id,spec,existing:references});
+    assert.equal(result.ok,false);
+    assert.match(result.errors.join(' '), /shortest solution is .*requires at least/);
+  });
 }
+
+test('a reflected teaching plan with a new slot, title and keeper is still reserved', () => {
+  const id = 'k013';
+  const spec = loadSpec(new URL('../desk/items/', import.meta.url).pathname,id);
+  const original = JSON.parse(textOf('test/fixtures/rooms/k011.json'));
+  const rows = original.rows.map(row => [...row.replace('@',' ')].reverse().join(''));
+  rows[1] = rows[1].replace(' ', '@');
+  const result = checkPuzzle(JSON.stringify({id,title:'Siding practice',rows}),{expectedId:id,spec,existing:references});
+  assert.match(result.errors.join(' '),/published teaching layout/);
+});
+
+test('the short showcase route also cannot earn a lower-tier ticket', () => {
+  const id = 'k034';
+  const spec = loadSpec(new URL('../desk/items/', import.meta.url).pathname,id);
+  const original = JSON.parse(textOf('test/fixtures/rooms/lazy-k042.json'));
+  const result = checkPuzzle(JSON.stringify({...original,id}),{expectedId:id,spec,existing:references});
+  assert.match(result.errors.join(' '),/published teaching layout/);
+});
 
 test('an almost identical room fails with a measured shortage and peer id', () => {
   const text = textOf('test/fixtures/rooms/k011.json');

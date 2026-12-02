@@ -9,7 +9,15 @@ const timeline = await read('test/fixtures/yard-timeline.json');
 const recorded = await read('test/fixtures/yard-activity.json');
 const byId = id => source.puzzles.find(p => p.id === id);
 const arriving = byId('k012');
-const slot = source.open[0];
+const boardFile = process.argv.find(arg=>arg.startsWith('--board-fixture='))?.slice('--board-fixture='.length);
+const firstId = source.open[0].id;
+const board = boardFile ? JSON.parse(await readFile(boardFile,'utf8')) : {
+  project:{slug:'crate-yard',state:'open'},items:[{item_id:firstId,slot_path:'puzzles/'+firstId+'.json',state:'open',live_agents:0}],
+};
+const boardOpen = new Set(board.items.filter(row=>row.state==='open' && row.live_agents===0 && !row.blocked &&
+  row.slot_path==='puzzles/'+row.item_id+'.json').map(row=>row.item_id));
+const slot = source.open.find(s=>boardOpen.has(s.id));
+assert.ok(board.project.state === 'open' && slot,'Interaction checks require a board fixture with a claimable source commission');
 const publicHeaders = {'access-control-allow-origin':'*'};
 const presenceModule = `
   export function join(project,{onChange}) {
@@ -45,7 +53,7 @@ for (const width of [375,1440]) {
     }
     let published = {...source,puzzles:source.puzzles.filter(p=>p.id!==arriving.id)};
     let activity = {now:recorded.now,cursor:'initial',live:[],events:[]};
-    let timelineReads = 0, modules = 0, indexReads = 0, unavailable = false;
+    let timelineReads = 0, modules = 0, indexReads = 0, unavailable = false, boardOffline = false;
     await servePages(page,async (route,url) => {
       if (url.href.startsWith(origin) && url.pathname.endsWith('/puzzles/index.json')) {
         indexReads++; await route.fulfill({json:published}); return true;
@@ -54,7 +62,9 @@ for (const width of [375,1440]) {
         const action=url.searchParams.get('action');
         assert.equal(url.searchParams.get('project'),'crate-yard');
         if (action==='timeline') { timelineReads++; if (unavailable) await route.abort(); else await route.fulfill({json:timeline,headers:publicHeaders}); }
-        else if (action==='activity') {
+        else if (action==='board') {
+          if (unavailable || boardOffline) await route.abort(); else await route.fulfill({json:board,headers:publicHeaders});
+        } else if (action==='activity') {
           requests.push(url.searchParams.get('since'));
           if (activity) await route.fulfill({json:activity,headers:publicHeaders});
           else await route.abort();
@@ -147,7 +157,22 @@ for (const width of [375,1440]) {
       return result;
     }));
     assert.deepEqual(allSlots,source.open.map(s=>[s.id,s.title,[s.id,s.detail.tier,s.detail.effort.minutes+' min',s.detail.effort.model].join(' · '),
-      'https://loopfunder.com/help-build/crate-yard?claim='+s.id,'./'+s.detail.preview]));
+      boardOpen.has(s.id) ? 'https://loopfunder.com/help-build/crate-yard?claim='+s.id : null,'./'+s.detail.preview]));
+    const available = source.open.filter(s=>boardOpen.has(s.id)).length;
+    assert.equal(await page.locator('#slot-list [data-state=open]').count(),available);
+    const pending = source.open.filter(s=>!board.items.some(row=>row.item_id===s.id));
+    for (const s of pending) assert.equal(await page.locator('#state-'+s.id).innerText(),'Pending desk registration');
+    // An open dialog must revoke its old link on an outage and recover after a fresh board read.
+    await trigger.click();
+    boardOffline = true;
+    await advancePoll();
+    assert.equal(await dialog.locator('#claim-link').getAttribute('href'),null);
+    assert.equal(await dialog.locator('#slot-status').innerText(),'Desk status unavailable');
+    assert.ok(await dialog.locator('#claim-action').isHidden());
+    boardOffline = false;
+    await advancePoll(); await advancePoll();
+    assert.equal(await dialog.locator('#claim-link').getAttribute('href'),'https://loopfunder.com/help-build/crate-yard?claim='+slot.id);
+    await page.keyboard.press('Escape');
     for (const tier of ['starter','standard','showcase']) {
       await page.locator('#tier-filter').selectOption(tier);
       assert.equal(await page.locator('#slot-list > li').count(),source.open.filter(s=>s.detail.tier===tier).length);
@@ -303,6 +328,12 @@ for (const width of [375,1440]) {
     await page.goto(origin);
     await page.locator('#slot-list li').first().waitFor();
     assert.ok(modules>=2);
+    await page.locator('#slot-count').getByText(/Desk status unavailable/).waitFor();
+    assert.equal(await page.locator('#slot-list [data-state=open]').count(),0);
+    await trigger.click();
+    assert.equal(await dialog.locator('#claim-link').getAttribute('href'),null);
+    assert.ok(await dialog.locator('#claim-action').isHidden());
+    await page.keyboard.press('Escape');
     await page.locator('#replay-link').click();
     await page.locator('#replay-panel[data-ready=true]').waitFor();
     assert.match(await page.locator('#history-note').innerText(),/Dates are unavailable/);
@@ -317,7 +348,7 @@ for (const width of [375,1440]) {
     await page.locator('#book-message').waitFor();
     assert.ok(await panel.isHidden());
     assert.equal(await page.locator('#puzzle-list li').count(),3);
-    console.log(width+' px passed · '+liveIds.length+' published rooms · '+source.open.length+' slots · '+indexReads+' local reads');
+    console.log(width+' px passed · '+liveIds.length+' published rooms · '+source.open.length+' source commissions · '+available+' board-open · '+pending.length+' pending · offline 0 claim links · '+indexReads+' local reads');
   } finally {
     await browser.close();
     if (page) assert.ok(page.isClosed());

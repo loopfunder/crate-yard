@@ -80,7 +80,7 @@ function happenings(yard) {
     if (!built.has(id) && yard.live.has(id)) continue;
     let label;
     if (e.kind === 'accepted') label = built.has(id) ? placed(handle(e.handle) || built.get(id).author) : markerLabel({state:'accepted'});
-    else label = e.kind === 'removed' ? 'Removed' : 'Reopened';
+    else label = {removed:'Removed',rejected:'Submission declined',released:'Claim released'}[e.kind];
     recent.push({id,title:built.get(id)?.title || open.get(id)?.title || e.title || id,label,at:e.at});
   }
   for (const p of built.values()) if (!yard.latest.has(p.id) && validId(p.id)) {
@@ -95,6 +95,13 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
   const drawScoreboard = mountScoreboard(get('scoreboard'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dialog = get('slot-dialog'), filter = get('tier-filter');
+  const closeButton = dialog.querySelector('form[method="dialog"] button');
+  closeButton.addEventListener('keydown',event => {
+    // Close is the only remaining control while the claim link is hidden.
+    if (event.key === 'Tab' && get('claim-action').hidden && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+    }
+  });
   let selected, frame = null, atEnd = false, stepEvent, replaying = false, pageActive = true;
   let wanted = !reduced.matches, preference = null, visitors = {peers:[],count:null};
   let previousIds = new Set(yard.puzzles.map(p => p.id));
@@ -145,16 +152,18 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
     get('slot-title').textContent = slot.title;
     const img = get('slot-picture');
     img.src = './'+slot.detail.preview;
-    img.alt = 'Proposed loading plan for '+id;
+    img.alt = 'Commission illustration for '+slot.title;
     get('slot-meta').textContent = estimate(slot);
     get('slot-summary').textContent = slot.detail.summary;
     get('slot-effort').textContent = slot.detail.effort.why;
     get('slot-needs').replaceChildren(...slot.detail.needs.map(s => node('li',s)));
-    const row = yard.marker(id);
+    const row = yard.commission(id);
     setText(get('slot-status'),markerLabel(row));
-    get('claim-action').hidden = Boolean(row) || replaying;
+    const claimable = row.state === 'open' && !replaying;
     const link = get('claim-link');
-    if (row || replaying) link.removeAttribute('href');
+    if (!claimable && document.activeElement === link) closeButton.focus();
+    get('claim-action').hidden = !claimable;
+    if (!claimable) link.removeAttribute('href');
     else link.href = 'https://loopfunder.com/help-build/crate-yard?claim='+encodeURIComponent(id);
     if (!dialog.open) dialog.showModal();
   }
@@ -202,11 +211,22 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
       setText(get('start-label'),'Play '+first.title);
     }
     setText(get('start-info'),first ? first.min_pushes+' minimum '+(first.min_pushes === 1 ? 'push' : 'pushes') : 'Awaiting the first puzzle');
-    const available = slots.filter(s => !yard.marker(s.id)).length;
-    setText(get('slot-count'),available+' open · '+(slots.length-available)+' in progress');
+    const statuses = new Map(slots.map(slot => [slot.id,yard.commission(slot.id)]));
+    if (!yard.boardItems) {
+      setText(get('slot-count'),'Desk status unavailable · '+slots.length+' commissions');
+    } else {
+      const tally = new Map();
+      for (const {state} of statuses.values()) {
+        const label = {open:'open',pending:'pending registration',unknown:'unconfirmed',closed:'closed',blocked:'blocked'}[state] ?? 'in progress';
+        tally.set(label,(tally.get(label) ?? 0)+1);
+      }
+      const counts = ['open','in progress','pending registration','blocked','closed','unconfirmed']
+        .filter(label=>tally.has(label)).map(label=>tally.get(label)+' '+label);
+      setText(get('slot-count'),counts.join(' · ') || '0 commissions');
+    }
     syncCards(get('slot-list'),slots,slotCard,(el,s) => {
-      const r = yard.marker(s.id);
-      el.dataset.state = r?.state || 'open';
+      const r = statuses.get(s.id);
+      el.dataset.state = r.state;
       const status = el.querySelector('.room-state');
       setText(status,markerLabel(r));
       el.querySelector('button').title = status.textContent;
@@ -255,6 +275,10 @@ export function mountCollection({book,loadBook,bookCard,renderAuthor,progress,on
     sync();
   },reduced);
   document.addEventListener('visibilitychange',sync);
+  // Invalidate availability on a network change while keeping local catalogue polling alive.
+  function networkChanged() { watch(false); sync(); }
+  window.addEventListener('offline',networkChanged);
+  window.addEventListener('online',networkChanged);
   window.addEventListener('pagehide',() => { pageActive = false; sync(); });
   window.addEventListener('pageshow',() => { pageActive = true; sync(); });
   return {get puzzles() { return yard.puzzles; }, draw,

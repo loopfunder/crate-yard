@@ -1,5 +1,5 @@
 import { countCovered, isClosed, isSolved, move, parse } from "./engine.js";
-import { validId as isBookId } from "./world.js";
+import { validId as isBookId, commissionId } from "./world.js";
 import { mountCollection } from "./collection.js";
 import { samples } from "./samples.js";
 
@@ -75,7 +75,7 @@ export async function loadBook(fetchBook = fetch, previous) {
     if (Array.isArray(data.open)) {
       result.open = data.open.filter(slot => {
         const d = slot?.detail;
-        return isBookId(slot?.id) && !ids.has(slot.id) && validText(slot.title, 120)
+        return commissionId(slot?.id) && !ids.has(slot.id) && validText(slot.title, 120)
           && ["starter", "standard", "showcase"].includes(d?.tier)
           && validText(d.summary, 600) && d.preview === `thumbs/slot-${slot.id}.svg`
           && Number.isInteger(d.effort?.minutes) && ["light","standard","heavy"].includes(d.effort.model)

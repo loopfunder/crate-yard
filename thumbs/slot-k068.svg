@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><title>Double Slip Changeover</title>
+<desc>Passing space at the slip. Commission illustration.</desc>
+<rect width="160" height="120" rx="5" fill="#f7f1df"/>
+<g transform="translate(6 9)" stroke="#36564d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 58h66M12 44h53l-9 10H24z" fill="#edc78a"/><path d="M22 44V25m27 19V22M12 63q8-5 16 0t16 0t16 0"/></g>
+<g transform="translate(116 54)"><circle r="24" fill="#36564d"/><path d="M-12 -5h23l-4-4M12 5h-23l4 4" fill="none" stroke="#f6d59c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M12 87h136" stroke="#a6afa0"/>
+<text x="12" y="106" font-family="sans-serif" font-size="12" fill="#29473e">Passing space</text>
+<text x="148" y="106" text-anchor="end" font-family="monospace" font-size="10" fill="#36564d">K068</text></svg>

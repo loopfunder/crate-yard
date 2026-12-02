@@ -9,6 +9,7 @@
 // --existing is the folder of puzzles already merged (in CI, base/puzzles).
 // --specs is the folder of work item files (in CI, base/desk/items).
 // Both are fixed base paths written in the workflow, never values from the PR.
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -33,6 +34,24 @@ const TOP_KEYS = new Set(['id', 'title', 'author_note', 'rows']);
 const SPEC_KEYS = ['max_width', 'max_height', 'min_crates', 'max_crates', 'min_pushes', 'quality'];
 const ID_RE = /^k(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)$/;
 const PUZZLE_FILE_RE = /^k(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)\.json$/;
+
+// Exact public worked plans that would otherwise qualify for an open ticket.
+// Keep these identities even if the teaching files are later edited or removed.
+const TEACHING_LAYOUTS = new Set([
+  '306be1f2ac63c89477f1ce35cfb42eb4b3b7ac3556295fa4afb114dcf4113c6b', // Shunting Well
+  'f58a30108c21df1108168a1717b1fad3db2f000852d5209b4c45cc22ad80b1b7', // Transfer Landing
+  'fb6d495de5555860b1aa1d75b0f863f58581f63d7c7630e9cbde43f0449ae161', // Lower Marshalling Hall
+  '3ec8041d84ec75419a8c2087b201b0136526f799261828bc8bcb61f2fe698673', // Upper Crossing
+  '0d99305b97493510634baf06f7da1d66fe738a1b9f981d90dbda69e32eeae007', // Open Return
+  '6f0a1ffde05b1575c5e5ebf93b9733345aa030017588bdcfdd61f5ec9d9ae662', // Solver performance study
+]);
+
+function isTeachingLayout(level) {
+  // The room-distance rule compares floor, crates and marks regardless of keeper.
+  const rows = level.rows.map(row => row.replace('@', ' ').replace('+', '.'));
+  const key = canonicalKey({ ...level, rows });
+  return TEACHING_LAYOUTS.has(createHash('sha256').update(key).digest('hex'));
+}
 
 // Control characters, bidi overrides and zero-width characters.
 const BAD_CHARS = new RegExp('[\\x00-\\x1f\\x7f-\\x9f\\u200b-\\u200f\\u202a-\\u202e\\u2028\\u2029\\u2066-\\u2069\\ufeff]');
@@ -297,6 +316,9 @@ export function checkPuzzle(text, { expectedId, spec, existing, maxStates = LIMI
         break;
       }
     }
+  }
+  if (!errors.length && isTeachingLayout(level)) {
+    errors.push('published teaching layout: design an original room');
   }
   return done(stats);
 }

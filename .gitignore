@@ -12,3 +12,5 @@ puzzles/index.json
 .env.*
 # local agent tooling
 .claude/
+# Local feasibility material
+/witnesses/

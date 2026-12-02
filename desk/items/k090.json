@@ -1,0 +1,37 @@
+{
+  "item_id": "k090",
+  "title": "Switch House Wide Turn",
+  "brief": "Give a small room the feel of a wide shunting turn. Make a pair of loads use the spare floor beside a partition to earn a new angle. Work all 2 loads on at least 21 connected floor squares within 7 × 7. Require at least 14 pushes on a shortest route and at least 4 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. See docs/PUZZLE.md and docs/QUALITY.md. Add only puzzles/k090.json and title the pull request k090. Check with node tools/desk-check/local.mjs puzzles/k090.json.",
+  "acceptance": "Work all 2 loads on at least 21 connected floor squares within 7 × 7. Require at least 14 pushes on a shortest route and at least 4 above direct hauling cost. Keep at least 6 floor, load or mark differences from every catalogue room after alignment. Submit one room of at most 4,096 bytes. The local checker must return ACCEPTED.",
+  "slot_path": "puzzles/k090.json",
+  "check_kind": "auto",
+  "points": 1,
+  "depends_on": [],
+  "spec": {
+    "max_width": 7,
+    "max_height": 7,
+    "min_crates": 2,
+    "max_crates": 2,
+    "min_pushes": 14,
+    "quality": {
+      "min_floor": 21,
+      "min_detour": 4,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Give a small room the feel of a wide shunting turn. Make a pair of loads use the spare floor beside a partition to earn a new angle.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 10,
+      "model": "light",
+      "why": "Two loads in a small room keep reverse building and route checks short."
+    },
+    "preview": "thumbs/slot-k090.svg",
+    "needs": [
+      "Work all 2 loads on at least 21 connected floor squares within 7 × 7.",
+      "Require at least 14 pushes on a shortest route and at least 4 above direct hauling cost.",
+      "Keep at least 6 floor, load or mark differences from every catalogue room after alignment."
+    ]
+  }
+}

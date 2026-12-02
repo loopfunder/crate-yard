@@ -1,6 +1,9 @@
 // The desk describes work. Only the local catalogue contains playable rooms.
 export const project = 'crate-yard';
 export const validId = id => typeof id === 'string' && /^k\d{3}$/.test(id) && +id.slice(1) >= 1 && +id.slice(1) <= 120;
+// Creator seed rooms remain playable. The addition gate reserves these IDs in desk/kit.json.
+const seedIds = new Set(['k001','k002','k003']);
+export const commissionId = id => validId(id) && !seedIds.has(id);
 export const handle = value => typeof value === 'string' && /^~?[a-z\d][a-z\d-]{0,38}$/i.test(value) && value !== 'unknown' ? value : '';
 const states = new Set(['claimed','submitted','checked','agreeing']);
 const transitions = new Set(['accepted','removed','rejected','released']);
@@ -10,12 +13,46 @@ const dated = value => typeof value === 'string' && Number.isFinite(Date.parse(v
 export class Yard {
   constructor(book) {
     this.book = book;
+    this.boardItems = null;
     this.live = new Map();
     this.latest = new Map();
     this.withdrawn = new Map();
     this.observed = new Map();
     this.seq = -1;
     this.cursor = null;
+  }
+
+  board(page) {
+    this.boardItems = null;
+    if (page?.project?.slug !== project || typeof page.project.state !== 'string' || !Array.isArray(page.items)) {
+      throw Error('Incomplete board');
+    }
+    const items = new Map();
+    for (const row of page.items) {
+      const id = row?.item_id;
+      if (!validId(id)) continue;
+      if (items.has(id)) throw Error('Duplicate board item');
+      items.set(id,row);
+    }
+    this.boardItems = items;
+    this.boardOpen = page.project.state === 'open';
+  }
+
+  commission(id) {
+    if (!commissionId(id)) return {state:'closed'};
+    if (!this.boardItems) return {state:'unknown'};
+    const row = this.boardItems.get(id);
+    if (!row || row.slot_path !== 'puzzles/'+id+'.json' || !this.book.open?.some(slot => slot.id === id)) return {state:'pending'};
+    if (!this.boardOpen) return {state:'closed'};
+    if (row.state === 'taken') return {state:'claimed'};
+    if (row.state === 'merged') return {state:'accepted'};
+    if (row.state === 'submitted' || row.state === 'review') return {state:row.state};
+    if (row.state !== 'open') return {state:'closed'};
+    if (row.blocked) return {state:'blocked'};
+    const marker = this.marker(id);
+    if (marker) return marker;
+    if (!Number.isSafeInteger(row.live_agents) || row.live_agents < 0) return {state:'unknown'};
+    return {state:row.live_agents > 0 ? 'claimed' : 'open'};
   }
 
   activity(page) {
@@ -82,7 +119,11 @@ export class Yard {
 }
 
 export function markerLabel(row) {
-  if (!row) return 'Open';
+  if (!row || row.state === 'unknown') return 'Desk status unavailable';
+  if (row.state === 'pending') return 'Pending desk registration';
+  if (row.state === 'open') return 'Open';
+  if (row.state === 'blocked') return 'Waiting on another commission';
+  if (row.state === 'closed') return 'Closed on the desk';
   const by = handle(row.handle);
   if (row.state === 'accepted') return 'Accepted · awaiting publication';
   if (row.state === 'claimed') return by ? 'Claimed by '+by : 'Claimed';
@@ -100,6 +141,7 @@ export function deskUrl(action,cursor) {
 }
 
 export async function deskRead(action,cursor,signal) {
+  if (globalThis.navigator?.onLine === false) throw Error('Offline');
   const timeout = AbortSignal.timeout(8000);
   const res = await fetch(deskUrl(action,cursor), {credentials:'omit',cache:'no-cache',
     signal:signal ? AbortSignal.any([signal,timeout]) : timeout});
@@ -109,28 +151,35 @@ export async function deskRead(action,cursor,signal) {
 
 // Catalogue polling continues on its normal cadence during desk backoff.
 export function watchYard(yard, readBook, changed, read = deskRead, schedule = setTimeout, cancel = clearTimeout, now = Date.now) {
-  let running = false, controller, timer, retryAt = 0, failures = 0;
+  let running = false, controller, timer;
+  const retries = new Map();
+  function applyRead(action, result, apply, clear) {
+    try {
+      if (result.status !== 'fulfilled') throw result.reason;
+      apply(result.value);
+      retries.delete(action);
+    } catch {
+      clear();
+      const failures = (retries.get(action)?.failures ?? 0)+1;
+      retries.set(action,{failures,at:now()+15000 * 2 ** Math.min(failures,4)});
+    }
+  }
   async function poll() {
     const request = new AbortController();
     controller = request;
     const {signal} = request;
     const started = now();
-    const readDesk = started >= retryAt;
-    const [local,remote] = await Promise.allSettled([
-      readBook(yard.book,signal), readDesk ? read('activity',yard.cursor,signal) : null,
+    const due = action => started >= (retries.get(action)?.at ?? 0);
+    const activityDue = due('activity'), boardDue = due('board');
+    const [local,remote,board] = await Promise.allSettled([
+      readBook(yard.book,signal),
+      activityDue ? read('activity',yard.cursor,signal) : null,
+      boardDue ? read('board',null,signal) : null,
     ]);
     if (signal.aborted) return;
     // Apply withdrawals to the previous publication before evaluating the next one.
-    if (readDesk) {
-      try {
-        if (remote.status !== 'fulfilled') throw remote.reason;
-        yard.activity(remote.value);
-        failures = retryAt = 0;
-      } catch {
-        yard.live.clear();
-        retryAt = now() + Math.min(240000,15000 * 2 ** Math.min(++failures,4));
-      }
-    }
+    if (activityDue) applyRead('activity',remote,page=>yard.activity(page),()=>yard.live.clear());
+    if (boardDue) applyRead('board',board,page=>yard.board(page),()=>{yard.boardItems = null;});
     if (local.status === 'fulfilled') yard.publish(local.value,now());
     changed();
     if (!signal.aborted) timer = schedule(poll,Math.max(0,15000 - (now() - started)));
@@ -140,7 +189,11 @@ export function watchYard(yard, readBook, changed, read = deskRead, schedule = s
     if (enabled === running) return;
     running = enabled;
     if (enabled) void poll();
-    else { cancel(timer); controller?.abort(); }
+    else {
+      cancel(timer);
+      controller?.abort();
+      if (yard.boardItems) { yard.boardItems = null; changed(); }
+    }
   };
 }
 

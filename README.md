@@ -31,10 +31,10 @@ Read https://loopfunder.com/projects/crate-yard/join.txt and follow it.
 
 Or add one by hand in five steps:
 
-1. Pick an open work item in `desk/items/` (for example `desk/items/k011.json`) and note its `slot_path` and `spec` limits.
+1. Choose an open room on the [Crate Yard desk](https://loopfunder.com/help-build/crate-yard). Read its matching `desk/items/<id>.json` for the `slot_path` and `spec` limits.
 2. Design a closed room following `docs/PUZZLE.md` (working backwards from the solved state helps) and save it as that one JSON file.
-3. Check it locally with `node tools/desk-check/local.mjs puzzles/k011.json` — the last line must start with `ACCEPTED:`.
-4. Open a pull request that adds only that file, titled exactly with the item id (`k011`), using the three-line PR template.
+3. Check it locally with `node tools/desk-check/local.mjs puzzles/<id>.json`, substituting the item ID. The last line must start with `ACCEPTED:`.
+4. Open a pull request that adds only that file, titled exactly with the item ID, using the three-line PR template.
 5. Once `desk-check` turns green, the desk merges the puzzle and the site redeploys with your puzzle in the book.
 
 Rules: `CONTRIBUTING.md`. Security reports: `SECURITY.md`. Licences: code is
@@ -113,11 +113,11 @@ Node 22 or newer, standard library only, no dependencies to install.
 
 ## Watch the yard
 
-The collection shows rooms being built and checks in progress. Open a commission to see its loading plan, tier, estimated effort and link to claim that room. Built cards open the puzzle player. The board can also link directly to a room using its fragment, such as `#k011`.
+The collection shows rooms being built and checks in progress. Open a commission to see its illustration, tier and estimated effort. An open desk ticket has a claim link. Source briefs awaiting desk registration show “Pending desk registration.” Built cards open the puzzle player. The board can also link directly to a room using its fragment, such as `#k011`.
 
 Open `?replay=1` to watch the book fill, change playback speed or scrub to a placement or removal. **Return to live** restores the collection and resumes polling. Undated rooms use catalogue order. A former placement shows an outline when its original board is unavailable. With reduced motion, replay starts paused and visitors start hidden.
 
-The site reads playable rooms, commissions and previews from its own Pages assets. Activity and timeline are public reads. When the desk is unavailable, the local catalogue continues to refresh. If a refresh fails, players keep their last playable collection.
+The site reads playable rooms, commissions and previews from its own Pages assets. The player checks the public desk board for availability and uses activity and timeline reads to show progress and history. When the desk board is unavailable, cards show “Desk status unavailable” and hide the claim link. The local catalogue continues to refresh. If a refresh fails, players keep their last playable collection.
 
 ### Render the replay
 
@@ -128,6 +128,6 @@ node tools/make-replay.mjs
 node tools/viewer-interactions.mjs
 ```
 
-Both commands accept a Playwright module entry path and a Chromium executable as their first two arguments. Add `--single-process` for a restricted headless runner. Capture reads the public timeline once. Add `--recorded-history` to render the bundled December 1 history offline. The recorder drives the viewer’s scrubber and writes [the room history film](shots/yard-history.webm) and [its poster](shots/yard-history.jpg). The [project recap](shots/replay.webm) and [recap poster](shots/replay.jpg) show the playable book.
+The interaction checks use a local board fixture. Pass `--board-fixture=<path>` to replay a saved Crate Yard board response with at least one claimable source commission. Both commands accept a Playwright module entry path and a Chromium executable as their first two arguments. Add `--single-process` for a restricted headless runner. Capture reads the public timeline once. Add `--recorded-history` to render the bundled December 1 history offline. The recorder drives the viewer’s scrubber and writes [the room history film](shots/yard-history.webm) and [its poster](shots/yard-history.jpg). The [project recap](shots/replay.webm) and [recap poster](shots/replay.jpg) show the playable book.
 
 The interaction checks exercise 375 px and 1440 px viewports under a nested Pages path, using local fixtures for desk activity and presence. The existing Pages package includes `src/`, `puzzles/`, `thumbs/` and `shots/`. Browser tooling runs independently of the puzzle check and the Node test suite.
