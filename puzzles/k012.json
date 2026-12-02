@@ -1,0 +1,14 @@
+{
+  "id": "k012",
+  "title": "Cross Aisle Turn",
+  "author_note": "Reserve the cross aisle for the final right-angle turn into the corner mark.",
+  "rows": [
+    "#######",
+    "#@ . ##",
+    "#  #  #",
+    "#   $ #",
+    "## #$ #",
+    "#.   ##",
+    "#######"
+  ]
+}
